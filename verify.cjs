@@ -1,16 +1,21 @@
+if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire"].includes(process.argv[2])) {
+  console.error("Usage: node verify.cjs [--bitcoin | --tripwire]");
+  process.exit(2);
+}
+const trip = process.argv[2] === "--tripwire" ? require("./tripwire.cjs") : null;
 const { bls12_381: b } = require("@noble/curves/bls12-381"),
   assert = require("node:assert/strict"),
   hash = (x) =>
     require("node:crypto").createHash("sha256").update(x).digest("hex");
 const fs = require("node:fs"),
-  raw = (n) => fs.readFileSync(__dirname + "/data/" + n);
+  raw = (n) => fs.readFileSync(__dirname + (trip ? "/data/tripwire/" : "/data/") + n);
 const manifest = raw("MANIFEST.sha256");
 assert.equal(
   hash(manifest),
-  "d0535bd1132717774393638274e5bf99d45fee6c7570ea6019447cd59fee5cf4",
+  trip ? trip.manifestHash : "d0535bd1132717774393638274e5bf99d45fee6c7570ea6019447cd59fee5cf4",
 );
 function read(name) {
-  const file = "data__75eth__" + name,
+  const file = (trip ? "data__tripwire__" : "data__75eth__") + name,
     bytes = raw(file);
   assert(
     manifest
@@ -62,12 +67,14 @@ const ic = Array.from({ length: 6 }, (_, i) => g1(436 + 48 * i));
   assert(pt.equals(points[i])),
 );
 assert(gamma.equals(b.G2.Point.BASE));
+const h = raw(trip ? "header" : "header75");
+const ciphertextId = hash(h.subarray(0, 112));
 const stmt = Buffer.from(s.S, "hex"),
   nonce = Buffer.from(
     hash(
       Buffer.concat([
         Buffer.from("tacit-praxis-nonce-v2"),
-        Buffer.from(s.ciphertext_id, "hex"),
+        Buffer.from(ciphertextId, "hex"),
       ]),
     ),
     "hex",
@@ -100,7 +107,7 @@ function verify(inputs) {
   );
 }
 assert(verify(p));
-console.log("75 ETH Groth16 proof PASS");
+console.log(trip ? "Tripwire Groth16 proof PASS" : "75 ETH Groth16 proof PASS");
 for (let i = 0; i < 5; i++) {
   const q = p.slice();
   q[i]++;
@@ -112,38 +119,50 @@ const json = (n) => JSON.parse(raw(n)),
   cat = Buffer.concat,
   sha = (x) => hex(hash(x));
 
-assert.equal(
-  s.program_vkey,
-  "0x00fc90f59909a6caf12346755490d3fe45315a2f55feb028bacc5c1151393fe7",
-);
 assert.equal(BigInt(s.digest), p[1]);
-assert.equal(stmt.length, 152);
-assert.equal(stmt.subarray(0, 28).toString(), "tacit-praxis-demo-balance-v1");
-assert.equal(stmt.readBigUInt64LE(28), 1n);
-assert.equal(
-  stmt.subarray(36, 56).toString("hex"),
-  "000000000000001a8f86d612db457d7c0252a282",
-);
-assert.equal(
-  BigInt("0x" + stmt.subarray(56, 88).toString("hex")),
-  75n * 10n ** 18n,
-);
-assert.equal(
-  stmt.subarray(88, 120).toString("hex"),
-  "e76f295b41fd31e60d319f9241ee6622e7b21d1df3dfeefc189e652b58784b1f",
-);
-const h = raw("header75");
+if (trip) {
+  assert.equal(s.program_vkey, "0x00d5bca5ddc08db4657e43161753c12ea6053dde4fe599cf41cc9f5e0d4fa292");
+  assert.equal(stmt.length, 167);
+  assert.equal(stmt.subarray(0, 25).toString(), "tacit-praxis-demo-trip-v1");
+  assert.equal(stmt.readUInt32LE(25), 980815);
+  assert.deepEqual(stmt.subarray(29, 61), hex("00000000000000000001ed486050ea892a5f2a48a851a8748f707fb586b27b31").reverse());
+  assert.equal(stmt.readUInt32LE(61), 0x17021709);
+  assert.equal(hex(trip.transactions.origin).reverse().toString("hex"), stmt.subarray(65, 97).toString("hex"));
+  assert.equal(stmt.readUInt32LE(97), 2);
+  assert.equal(stmt.readUInt16LE(101), 2);
+  assert.equal(stmt.subarray(103, 135).toString("hex"), "aedecd32df20a6a36e418a5cd98e7833455f0f6add02aa891dd09ee993573187");
+} else {
+  assert.equal(ciphertextId, s.ciphertext_id);
+  assert.equal(
+    s.program_vkey,
+    "0x00fc90f59909a6caf12346755490d3fe45315a2f55feb028bacc5c1151393fe7",
+  );
+  assert.equal(stmt.length, 152);
+  assert.equal(stmt.subarray(0, 28).toString(), "tacit-praxis-demo-balance-v1");
+  assert.equal(stmt.readBigUInt64LE(28), 1n);
+  assert.equal(
+    stmt.subarray(36, 56).toString("hex"),
+    "000000000000001a8f86d612db457d7c0252a282",
+  );
+  assert.equal(
+    BigInt("0x" + stmt.subarray(56, 88).toString("hex")),
+    75n * 10n ** 18n,
+  );
+  assert.equal(
+    stmt.subarray(88, 120).toString("hex"),
+    "e76f295b41fd31e60d319f9241ee6622e7b21d1df3dfeefc189e652b58784b1f",
+  );
+}
 assert.equal(h.length, 272);
 assert.equal(
   hash(h),
-  "bf6182842cc01d67f67d19755afa9cca50fcf14e203d823366335daa67cfc0d2",
+  trip ? trip.headerHash : "bf6182842cc01d67f67d19755afa9cca50fcf14e203d823366335daa67cfc0d2",
 );
 assert.equal(h.subarray(0, 8).toString(), "PXLOCK01");
 assert.deepEqual(
   Array.from({ length: 9 }, (_, i) => Number(h.readBigUInt64LE(8 + i * 8))),
   [946275, 4864, 152, 16, 11, 8, 75, 64, 1736375024658487],
 );
-assert.equal(hash(h.subarray(0, 112)), s.ciphertext_id);
 assert(h.subarray(80, 112).equals(stmt.subarray(-32)));
 p.forEach((x, i) =>
   assert.equal(
@@ -172,7 +191,7 @@ assert.equal(
   secp.Point.fromHex(s.lock_point).toHex(true).slice(2),
   lock.internal_key,
 );
-assert.equal(lock.refund_height, 1007108);
+assert.equal(lock.refund_height, trip ? 981950 : 1007108);
 const leaf = cat([
   hex("03"),
   little(lock.refund_height, 3),
@@ -196,7 +215,9 @@ assert.equal(
   lock.address,
 );
 console.log("Taproot address PASS", lock.address);
-if (process.argv.includes("--bitcoin")) {
+if (trip) {
+  require("./tripwire-chain.cjs")({ stmt, json, sha, output, tagged, sn });
+} else if (process.argv[2] === "--bitcoin") {
   // Specific to this one-input, one-output Taproot key-path spend with no annex.
   for (let i = 0; i < 2; i++) {
     const t = json("fund" + i),
