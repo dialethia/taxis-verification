@@ -1,21 +1,23 @@
-if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire"].includes(process.argv[2])) {
-  console.error("Usage: node verify.cjs [--bitcoin | --tripwire]");
+if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire", "--vending"].includes(process.argv[2])) {
+  console.error("Usage: node verify.cjs [--bitcoin | --tripwire | --vending]");
   process.exit(2);
 }
-const trip = process.argv[2] === "--tripwire" ? require("./tripwire.cjs") : null;
+const vending = process.argv[2] === "--vending";
+const demo = vending ? require("./vending.cjs") :
+  process.argv[2] === "--tripwire" ? require("./tripwire.cjs") : null;
 const { bls12_381: b } = require("@noble/curves/bls12-381"),
   assert = require("node:assert/strict"),
   hash = (x) =>
     require("node:crypto").createHash("sha256").update(x).digest("hex");
 const fs = require("node:fs"),
-  raw = (n) => fs.readFileSync(__dirname + (trip ? "/data/tripwire/" : "/data/") + n);
+  raw = (n) => fs.readFileSync(__dirname + (demo ? "/data/" + demo.name + "/" : "/data/") + n);
 const manifest = raw("MANIFEST.sha256");
 assert.equal(
   hash(manifest),
-  trip ? trip.manifestHash : "d0535bd1132717774393638274e5bf99d45fee6c7570ea6019447cd59fee5cf4",
+  demo ? demo.manifestHash : "d0535bd1132717774393638274e5bf99d45fee6c7570ea6019447cd59fee5cf4",
 );
 function read(name) {
-  const file = (trip ? "data__tripwire__" : "data__75eth__") + name,
+  const file = (demo ? "data__" + demo.name + "__" : "data__75eth__") + name,
     bytes = raw(file);
   assert(
     manifest
@@ -67,20 +69,10 @@ const ic = Array.from({ length: 6 }, (_, i) => g1(436 + 48 * i));
   assert(pt.equals(points[i])),
 );
 assert(gamma.equals(b.G2.Point.BASE));
-const h = raw(trip ? "header" : "header75");
-const ciphertextId = hash(h.subarray(0, 112));
-const stmt = Buffer.from(s.S, "hex"),
-  nonce = Buffer.from(
-    hash(
-      Buffer.concat([
-        Buffer.from("tacit-praxis-nonce-v2"),
-        Buffer.from(ciphertextId, "hex"),
-      ]),
-    ),
-    "hex",
-  );
-const words = [0, 4, 8, 12].map((i) => nonce.readUInt32BE(i) % 2130706433);
-assert.deepEqual(words, s.nonce_words);
+const stmt = Buffer.from(s.S, "hex");
+const words = s.nonce_words;
+assert.equal(words.length, 4);
+assert(words.every((n) => Number.isInteger(n) && n >= 0 && n < 2130706433));
 assert.deepEqual(p, [
   BigInt(s.program_vkey),
   BigInt("0x" + hash(stmt)) % (1n << 253n),
@@ -107,7 +99,7 @@ function verify(inputs) {
   );
 }
 assert(verify(p));
-console.log(trip ? "Tripwire Groth16 proof PASS" : "75 ETH Groth16 proof PASS");
+console.log(vending ? "Vending Groth16 proof PASS" : demo ? "Tripwire Groth16 proof PASS" : "75 ETH Groth16 proof PASS");
 for (let i = 0; i < 5; i++) {
   const q = p.slice();
   q[i]++;
@@ -120,19 +112,29 @@ const json = (n) => JSON.parse(raw(n)),
   sha = (x) => hex(hash(x));
 
 assert.equal(BigInt(s.digest), p[1]);
-if (trip) {
+if (vending) {
+  assert.equal(s.program_vkey, "0x00d53c9814f755005ece54bfd66aa4fc72d5205b0c07a45ec4c037d285ae73aa");
+  assert.equal(stmt.length, 130);
+  assert.equal(stmt.subarray(0, 25).toString(), "tacit-praxis-demo-vend-v1");
+  assert.equal(stmt.readUInt32LE(25), 980802);
+  assert.deepEqual(stmt.subarray(29, 61), hex("00000000000000000000f603a59b7f0396ccb7437748016ff28ae4f42ae5b1ed").reverse());
+  assert.equal(stmt.readUInt32LE(61), 0x17021709);
+  assert.equal(stmt.readBigUInt64LE(65), 600n);
+  assert.equal(stmt[73], 22);
+  assert.equal(stmt.subarray(74, 96).toString("hex"), "001476bff32c62f85e4a7177c7a8a2fe138532365253");
+  assert.equal(stmt.readUInt16LE(96), 2);
+} else if (demo) {
   assert.equal(s.program_vkey, "0x00d5bca5ddc08db4657e43161753c12ea6053dde4fe599cf41cc9f5e0d4fa292");
   assert.equal(stmt.length, 167);
   assert.equal(stmt.subarray(0, 25).toString(), "tacit-praxis-demo-trip-v1");
   assert.equal(stmt.readUInt32LE(25), 980815);
   assert.deepEqual(stmt.subarray(29, 61), hex("00000000000000000001ed486050ea892a5f2a48a851a8748f707fb586b27b31").reverse());
   assert.equal(stmt.readUInt32LE(61), 0x17021709);
-  assert.equal(hex(trip.transactions.origin).reverse().toString("hex"), stmt.subarray(65, 97).toString("hex"));
+  assert.equal(hex(demo.transactions.origin).reverse().toString("hex"), stmt.subarray(65, 97).toString("hex"));
   assert.equal(stmt.readUInt32LE(97), 2);
   assert.equal(stmt.readUInt16LE(101), 2);
   assert.equal(stmt.subarray(103, 135).toString("hex"), "aedecd32df20a6a36e418a5cd98e7833455f0f6add02aa891dd09ee993573187");
 } else {
-  assert.equal(ciphertextId, s.ciphertext_id);
   assert.equal(
     s.program_vkey,
     "0x00fc90f59909a6caf12346755490d3fe45315a2f55feb028bacc5c1151393fe7",
@@ -153,29 +155,39 @@ if (trip) {
     "e76f295b41fd31e60d319f9241ee6622e7b21d1df3dfeefc189e652b58784b1f",
   );
 }
-assert.equal(h.length, 272);
-assert.equal(
-  hash(h),
-  trip ? trip.headerHash : "bf6182842cc01d67f67d19755afa9cca50fcf14e203d823366335daa67cfc0d2",
-);
-assert.equal(h.subarray(0, 8).toString(), "PXLOCK01");
-assert.deepEqual(
-  Array.from({ length: 9 }, (_, i) => Number(h.readBigUInt64LE(8 + i * 8))),
-  [946275, 4864, 152, 16, 11, 8, 75, 64, 1736375024658487],
-);
-assert(h.subarray(80, 112).equals(stmt.subarray(-32)));
-p.forEach((x, i) =>
+if (vending) {
+  console.log("Lock header unavailable (discarded by publisher). Using supplied nonce words.");
+  console.log("statement, inputs and key PASS", hash(manifest));
+} else {
+  const h = raw(demo ? "header" : "header75");
+  const ciphertextId = hash(h.subarray(0, 112));
+  if (!demo) assert.equal(ciphertextId, s.ciphertext_id);
+  const nonce = sha(cat([Buffer.from("tacit-praxis-nonce-v2"), hex(ciphertextId)]));
+  assert.deepEqual(words, [0, 4, 8, 12].map((i) => nonce.readUInt32BE(i) % 2130706433));
+  assert.equal(h.length, 272);
   assert.equal(
-    BigInt(
-      "0x" +
-        Buffer.from(h.subarray(112 + 32 * i, 144 + 32 * i))
-          .reverse()
-          .toString("hex"),
+    hash(h),
+    demo ? demo.headerHash : "bf6182842cc01d67f67d19755afa9cca50fcf14e203d823366335daa67cfc0d2",
+  );
+  assert.equal(h.subarray(0, 8).toString(), "PXLOCK01");
+  assert.deepEqual(
+    Array.from({ length: 9 }, (_, i) => Number(h.readBigUInt64LE(8 + i * 8))),
+    [946275, 4864, 152, 16, 11, 8, 75, 64, 1736375024658487],
+  );
+  assert(h.subarray(80, 112).equals(stmt.subarray(-32)));
+  p.forEach((x, i) =>
+    assert.equal(
+      BigInt(
+        "0x" +
+          Buffer.from(h.subarray(112 + 32 * i, 144 + 32 * i))
+            .reverse()
+            .toString("hex"),
+      ),
+      x,
     ),
-    x,
-  ),
-);
-console.log("header, statement, inputs and key PASS", hash(manifest));
+  );
+  console.log("header, statement, inputs and key PASS", hash(manifest));
+}
 const { schnorr: sn, secp256k1: secp } = require("@noble/curves/secp256k1"),
   { bech32m } = require("@scure/base"),
   lock = JSON.parse(read("btc-lock.json"));
@@ -191,7 +203,7 @@ assert.equal(
   secp.Point.fromHex(s.lock_point).toHex(true).slice(2),
   lock.internal_key,
 );
-assert.equal(lock.refund_height, trip ? 981950 : 1007108);
+assert.equal(lock.refund_height, demo ? 981950 : 1007108);
 const leaf = cat([
   hex("03"),
   little(lock.refund_height, 3),
@@ -215,8 +227,8 @@ assert.equal(
   lock.address,
 );
 console.log("Taproot address PASS", lock.address);
-if (trip) {
-  require("./tripwire-chain.cjs")({ stmt, json, sha, output, tagged, sn });
+if (demo) {
+  require("./bitcoin-chain.cjs")({ demo, digest: hex(s.digest.slice(2)), stmt, json, sha, output, tagged, sn });
 } else if (process.argv[2] === "--bitcoin") {
   // Specific to this one-input, one-output Taproot key-path spend with no annex.
   for (let i = 0; i < 2; i++) {

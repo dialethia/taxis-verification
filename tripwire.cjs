@@ -1,5 +1,7 @@
 // Immutable public references for the December 19 demonstration.
 module.exports = {
+  name: "tripwire",
+  batches: [980836, 980826, 980816],
   manifestHash: "66eda51ba798db2e343c7ba04e17894004933c73551d1df83c968bc1b1a602df",
   headerHash: "feac12b68eacf4f8302ac01cb3ee12675f0bde355d31f2f31fb5c7b9b17b2c75",
   transactions: {

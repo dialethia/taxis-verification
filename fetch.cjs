@@ -1,7 +1,10 @@
-if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire"].includes(process.argv[2])) {
-  console.error("Usage: node fetch.cjs [--bitcoin | --tripwire]");
+if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire", "--vending"].includes(process.argv[2])) {
+  console.error("Usage: node fetch.cjs [--bitcoin | --tripwire | --vending]");
   process.exit(2);
 }
+const vending = process.argv[2] === "--vending";
+const demo = vending ? require("./vending.cjs") :
+  process.argv[2] === "--tripwire" ? require("./tripwire.cjs") : null;
 // Public data only. No downloaded scripts are loaded or executed.
 const fs = require("node:fs"),
   { execFileSync } = require("node:child_process");
@@ -33,33 +36,39 @@ function save(name, body, digest) {
   fs.writeFileSync("data/" + name, body);
   console.log(name, body.length, "bytes");
 }
-if (process.argv[2] === "--tripwire") {
-  const { transactions, manifestHash, headerHash } = require("./tripwire.cjs");
-  fs.mkdirSync("data/tripwire", { recursive: true });
+if (demo) {
+  const { transactions, manifestHash, headerHash } = demo;
+  const folder = demo.name + "/";
+  fs.mkdirSync("data/" + folder, { recursive: true });
   const base = "https://gist.githubusercontent.com/z0r0z/4d9c615db3ae77c13b03dfc939e6df76/raw/77ee9193ca2f21527c8dc045e58193f2f335482e/";
   const manifest = get(base + "MANIFEST.sha256", 100000);
-  save("tripwire/MANIFEST.sha256", manifest, manifestHash);
+  save(folder + "MANIFEST.sha256", manifest, manifestHash);
   for (const file of ["statement.json", "public_inputs.json", "export-proof.txt", "btc-lock.json"]) {
-    const name = "data__tripwire__" + file;
+    const name = "data__" + demo.name + "__" + file;
     const entry = manifest.toString().split("\n").find((line) => line.endsWith("  " + name));
     assert(entry && /^[0-9a-f]{64}  /.test(entry));
-    save("tripwire/" + name, get(base + name, 100000), entry.slice(0, 64));
+    save(folder + name, get(base + name, 100000), entry.slice(0, 64));
   }
   const ipfs = "https://ipfs.filebase.io/ipfs/";
-  save("tripwire/key", get(ipfs + "QmXDg994YEy2E5XymiWnsaWmmQPwXsfaifouwcPUoShWCn", 732),
+  save(folder + "key", get(ipfs + "QmXDg994YEy2E5XymiWnsaWmmQPwXsfaifouwcPUoShWCn", 732),
     "bee8798789a88ad622117d9732f976b22cb4518ca2effcbbdc3a447648c0d850");
   const header = "data/tripwire/header";
-  if (!(fs.existsSync(header) && fs.statSync(header).size === 272 &&
+  if (!vending && !(fs.existsSync(header) && fs.statSync(header).size === 272 &&
         createHash("sha256").update(fs.readFileSync(header)).digest("hex") === headerHash)) {
     save("tripwire/header", get(ipfs + "QmWtdsCtisQMjB8tgxTW72TR4PcAC2s1KdkSNFnshEBcUo", 272, true), headerHash);
   }
   for (const [i, api] of ["https://mempool.space/api/", "https://blockstream.info/api/"].entries()) {
     for (const [role, id] of Object.entries(transactions))
-      save("tripwire/" + role + i, get(api + "tx/" + id, 100000));
-    save("tripwire/branch" + i, get(api + "tx/" + transactions.trigger + "/merkle-proof", 10000));
+      save(folder + role + i, get(api + "tx/" + id, 100000));
+    if (vending) {
+      for (const [role, id] of Object.entries(transactions))
+        save(folder + role + "Branch" + i, get(api + "tx/" + id + "/merkle-proof", 10000));
+    } else {
+      save(folder + "branch" + i, get(api + "tx/" + transactions.trigger + "/merkle-proof", 10000));
+    }
   }
-  for (const height of [980836, 980826, 980816])
-    save("tripwire/blocks" + height, get("https://mempool.space/api/blocks/" + height, 100000));
+  for (const height of demo.batches)
+    save(folder + "blocks" + height, get("https://mempool.space/api/blocks/" + height, 100000));
 } else if (process.argv[2] === "--bitcoin") {
   for (const [i, base] of [
     "https://mempool.space/api/tx/",

@@ -4,7 +4,7 @@ I independently verified the published Groth16 proof for the condition **Starfis
 
 This is an independent replay of [z0r0z's published demonstration](https://gist.github.com/z0r0z/4d9c615db3ae77c13b03dfc939e6df76/699aafe81ac1f76f5d20f88b210b19ab52a41535). See the [Taxis instructions](https://github.com/z0r0z/tacit/blob/6eb858d292aac2a765d41dee47864e3fa34f1a52/dapp/taxis/index.html#L865-L874) for the project's own procedure.
 
-For the separate Bitcoin-to-Bitcoin replay, see [Tripwire](TRIPWIRE.md).
+For the Bitcoin-to-Bitcoin replays, see [Tripwire](TRIPWIRE.md) and [Vending](VENDING.md).
 
 ## Try it
 
