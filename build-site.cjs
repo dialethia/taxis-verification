@@ -16,27 +16,29 @@ const modes = ['75eth','tripwire','vending'];
 const demos = [
   {
     name: '75 ETH', type: 'Balance', file: 'README.md', flag: '--bitcoin',
-    intro: 'An Ethereum pool reaches 75 ETH, opening a Bitcoin lock.',
-    question: 'Did Starfish hold at least 75 ETH?',
+    intro: 'A Bitcoin payout depended on Starfish holding at least 75 ETH.',
+    question: 'Did Starfish meet the 75 ETH threshold in the demonstration?',
     condition: 'The statement names the Starfish pool on Ethereum mainnet and sets a minimum balance of 75 ETH. The public statement leaves the exact balance and block unspecified.',
     event: 'Ethereum balance observed',
-    detail: 'Two Ethereum providers reported 76.24385364 ETH at block 26,671,834. This separate observation illustrates a qualifying balance. The proof does not identify the particular block used.',
+    observation: true,
+    detail: 'On 20 December 2026, two Ethereum providers reported 76.24385364 ETH at block 26,671,834. The proof leaves open which qualifying block the prover used.',
     caveat: 'The replay relies on explorer records for Bitcoin transaction identities and heights. It does not check Bitcoin inclusion or Ethereum consensus.',
     extra: out('https://etherscan.io/block/26671834', 'Ethereum block 26,671,834')
   },
   {
     name: 'Tripwire', type: 'Spent coin', file: 'TRIPWIRE.md', flag: '--tripwire',
-    intro: 'Spending one Bitcoin output unlocks a different one.',
+    intro: 'A Bitcoin payout depended on a separate coin being spent.',
     question: 'Was a specific Bitcoin output spent?',
-    condition: 'The statement identifies a 738-sat output and a beneficiary. The gate requires a spend with two confirmations and a beneficiary signature.',
+    condition: 'The statement identifies a beneficiary and a specific Bitcoin output by transaction ID and output index. The gate requires a spend with two confirmations and a beneficiary signature.',
     event: 'Trigger coin spent',
-    detail: 'A transaction in block 980,835 spent the designated coin, output 2 of an earlier transaction. Block 980,836 provided the second confirmation. The replay checks the trigger’s inclusion against linked Bitcoin headers.',
+    detail: 'Mempool.space and Blockstream report that output 2 held 738 sats. A transaction in block 980,835 spent that output. Block 980,836 provided the second confirmation. The replay checks the trigger’s inclusion against linked Bitcoin headers.',
     caveat: 'The observed spend fits the condition. The precise witness and beneficiary signature remain private. Funding and redemption heights come from explorers.',
-    extra: out('https://mempool.space/tx/' + require('./tripwire.cjs').transactions.trigger, 'Trigger transaction')
+    extra: out('https://mempool.space/tx/' + require('./tripwire.cjs').transactions.origin, 'Original output') + ' · ' +
+      out('https://mempool.space/tx/' + require('./tripwire.cjs').transactions.trigger, 'Trigger transaction')
   },
   {
     name: 'Vending', type: 'Payment', file: 'VENDING.md', flag: '--vending',
-    intro: 'A tagged payment of 600 sats meets the terms of a Bitcoin lock.',
+    intro: 'The gate required a tagged payment of at least 600 sats.',
     question: 'Did the payment carry the right tag?',
     condition: 'A single output must pay at least 600 sats to the specified script. The payment needs two confirmations and a 64-byte tag containing a claimant key and the statement digest. The gate also requires a private signature from the claimant.',
     event: 'Tagged payment confirmed',
@@ -102,7 +104,7 @@ ${out(repo+'/tree/'+revision,'Replay 07dfb3e')}</footer></body></html>
 }
 
 const drawing = name => `<canvas data-art="${name}" aria-hidden="true"></canvas>`;
-const badge = '<span class="badge"><span aria-hidden="true">✓</span> Verified</span>';
+const badge = (label = 'Replay verified') => `<span class="badge"><span aria-hidden="true">✓</span> ${label}</span>`;
 page('index','Overview',`<div class="hero"><div class="wrap lead">
 <div class="copy"><div class="eyebrow"><i></i> Independent verification</div>
 <h1>Bitcoin locks,<br><em>proof by proof.</em></h1>
@@ -114,10 +116,10 @@ page('index','Overview',`<div class="hero"><div class="wrap lead">
 <section class="wrap" id="demos"><div class="heading"><h2>Mainnet demonstrations</h2>
 <span class="stamp">19–20 Dec 2026</span></div>
 <div class="cards">${demos.map(d=>`<a class="card" href="${d.id}.html">
-<div class="art">${drawing(d.id)}<span class="mono">${d.number} / ${d.type}</span>${badge}</div>
+<div class="art">${drawing(d.id)}<span class="mono">${d.number} / ${d.type}</span>${badge()}</div>
 <div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
 <div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
-<p class="small">Each “Verified” label refers to the published proof and the Bitcoin spend signature. Each demo explains the limits of those checks.</p>
+<p class="small">The original demonstrations opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
 <a class="banner" href="payments.html"><div><span class="eyebrow">Payment checker</span>
 <h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
 <span class="button">Compare payments →</span></a></section>`);
@@ -130,11 +132,11 @@ for (const [i,d] of demos.entries()) {
   const gist = proofFiles + (i ? '77ee9193ca2f21527c8dc045e58193f2f335482e':'699aafe81ac1f76f5d20f88b210b19ab52a41535');
   page(d.id,d.name,`<div class="wrap inner">
     ${back}<div class="cover panel"><div><div class="eyebrow">${d.number} / ${d.route}</div>
-    <h1>${d.name}</h1><p>${d.question}</p>${badge} Proof and Bitcoin signature</div>${drawing(d.id)}</div>
+    <h1>${d.name}</h1><p>${d.question}</p>${badge('December 2026 replay verified')}<div>Published proof and Bitcoin spend signature</div></div>${drawing(d.id)}</div>
     <div class="split"><section><h2>The condition</h2><p>${d.condition}</p>
-    <h2>Transaction trail</h2><ol class="trail">
+    <h2>${d.observation ? 'Evidence timeline' : 'Transaction trail'}</h2><ol class="trail">
     <li><h3>${num(d.fund.value)} sats locked</h3><p>Output 0 funded a Taproot address reconstructed from the published lock metadata.</p>${txLink(d.fund)}</li>
-    <li><h3>${d.event}</h3><p>${d.detail}</p>${d.extra}</li>
+    <li${d.observation ? ' class="observation"' : ''}>${d.observation ? '<span class="mono">Separate provider observation</span>' : ''}<h3>${d.event}</h3><p>${d.detail}</p>${d.extra}</li>
     <li><h3>${num(d.spend.value)} sats paid out</h3><p>The key-path spend paid a ${num(d.fund.value-d.spend.value)}-sat fee. The signature verified against the funded output.</p>${txLink(d.spend)}</li>
     </ol></section>
     <aside><h2>What was checked</h2>

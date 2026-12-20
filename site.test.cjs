@@ -15,7 +15,7 @@ async function main() {
     p.on('request', r => { if (!r.url().startsWith('file:')) errors.push(r.url()); });
     // Keep the test independent of the system clipboard.
     await p.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: async text => { window.copied = text; } }
+      configurable: true, value: { writeText: async text => { window.copied = text; } }
     }));
     const ids = {};
     const links = [];
@@ -37,6 +37,11 @@ async function main() {
       }
       for (const width of [320,390,620,640,768,841,1024,1280,1600]) {
         await p.setViewportSize({width,height:850});
+        if (slug === 'index') {
+          assert.ok(await p.locator('.art').evaluateAll(cards => cards.every(card =>
+            card.querySelector('.mono').getBoundingClientRect().right <
+            card.querySelector('.badge').getBoundingClientRect().left)), 'badge overlap at ' + width);
+        }
         for (const open of [false,true]) {
           await p.locator('details').evaluateAll((nodes,open)=>nodes.forEach(n=>n.open=open),open);
           const overflow = await p.evaluate(()=>[...document.querySelectorAll('html,main,nav,article,.hero,.wrap:not(.lead),.code,.panel,.bytes,.card,code')].filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+1).map(el=>el.className || el.tagName));
@@ -46,6 +51,15 @@ async function main() {
       for (const button of await p.locator('[data-copy]').all()) {
         await button.click();
         assert.equal(await p.evaluate(()=>window.copied),await button.evaluate(b=>b.closest('.code').querySelector('code').textContent));
+      }
+      // Without clipboard support the user can still copy the exact selected value.
+      const first = p.locator('[data-copy]').first();
+      if (await first.count()) {
+        await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+        await first.click();
+        assert.equal(await first.textContent(), 'Selected');
+        const expected = await first.evaluate(b => b.closest('.code').querySelector('code').textContent);
+        assert.equal(await p.evaluate(() => getSelection().toString()), expected);
       }
       console.log(slug, 'passed');
     }

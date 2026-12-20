@@ -22,7 +22,7 @@ The generator runs the existing offline verification commands and payment compar
 
 ## Browser checks
 
-With Chrome installed, point PLAYWRIGHT at a local playwright-core installation and run `node site.test.cjs`. The test runs offline, stubs clipboard writes, exercises the highlight and copy controls, checks page widths and local links, and reports unexpected network requests.
+With Chrome installed, point PLAYWRIGHT at a local playwright-core installation and run `node site.test.cjs`. The test runs offline, stubs clipboard writes, exercises the highlight and copy controls, checks exact text selection when the clipboard is unavailable, tests badge spacing, page widths and local links, and reports unexpected network requests.
 
 ## Attribution
 
