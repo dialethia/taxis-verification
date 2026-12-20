@@ -1,0 +1,193 @@
+// Rebuild the local exhibit from the same offline fixtures as the published verifier.
+const { execFileSync } = require('node:child_process');
+const { readFileSync, writeFileSync } = require('node:fs');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const run = (...args) => execFileSync(process.execPath, args, {cwd: __dirname, encoding: 'utf8'});
+const read = name => JSON.parse(readFileSync(path.join(__dirname, 'data', name)));
+const revision = '07dfb3eaf49a339cf6528fc7c4a0b2f79aec7882';
+const repo = 'https://github.com/dialethia/taxis-verification';
+const source = repo + '/blob/' + revision + '/';
+const proofFiles = 'https://gist.github.com/z0r0z/4d9c615db3ae77c13b03dfc939e6df76/';
+const num = x => x.toLocaleString('en-US');
+const arrow = '<span aria-hidden="true">↗</span>';
+const out = (url, name) => `<a class="out" href="${url}" target="_blank" rel="noopener noreferrer">${name} ${arrow}</a>`;
+const modes = ['75eth','tripwire','vending'];
+const demos = [
+  {
+    name: '75 ETH', type: 'Balance', file: 'README.md', flag: '--bitcoin',
+    intro: 'An Ethereum pool reaches 75 ETH, opening a Bitcoin lock.',
+    question: 'Did Starfish hold at least 75 ETH?',
+    condition: 'The statement names the Starfish pool on Ethereum mainnet and sets a minimum balance of 75 ETH. The public statement leaves the exact balance and block unspecified.',
+    event: 'Ethereum balance observed',
+    detail: 'Two Ethereum providers reported 76.24385364 ETH at block 26,671,834. This separate observation illustrates a qualifying balance. The proof does not identify the particular block used.',
+    caveat: 'The replay relies on explorer records for Bitcoin transaction identities and heights. It does not check Bitcoin inclusion or Ethereum consensus.',
+    extra: out('https://etherscan.io/block/26671834', 'Ethereum block 26,671,834')
+  },
+  {
+    name: 'Tripwire', type: 'Spent coin', file: 'TRIPWIRE.md', flag: '--tripwire',
+    intro: 'Spending one Bitcoin output unlocks a different one.',
+    question: 'Was a specific Bitcoin output spent?',
+    condition: 'The statement identifies a 738-sat output and a beneficiary. The gate requires a spend with two confirmations and a beneficiary signature.',
+    event: 'Trigger coin spent',
+    detail: 'A transaction in block 980,835 spent the designated coin, output 2 of an earlier transaction. Block 980,836 provided the second confirmation. The replay checks the trigger’s inclusion against linked Bitcoin headers.',
+    caveat: 'The observed spend fits the condition. The precise witness and beneficiary signature remain private. Funding and redemption heights come from explorers.',
+    extra: out('https://mempool.space/tx/' + require('./tripwire.cjs').transactions.trigger, 'Trigger transaction')
+  },
+  {
+    name: 'Vending', type: 'Payment', file: 'VENDING.md', flag: '--vending',
+    intro: 'A tagged payment of 600 sats meets the terms of a Bitcoin lock.',
+    question: 'Did the payment carry the right tag?',
+    condition: 'A single output must pay at least 600 sats to the specified script. The payment needs two confirmations and a 64-byte tag containing a claimant key and the statement digest. The gate also requires a private signature from the claimant.',
+    event: 'Tagged payment confirmed',
+    detail: 'The published self-payment spent funding output 1 in block 980,823. It reached two confirmations at 980,824. The replay checks the inclusion of the funding, payment and redemption transactions.',
+    caveat: 'The publisher discarded the lock file. The proof check uses the supplied nonce words and cannot derive them from the header. The private claimant signature and exact proof witness remain unknown.',
+    extra: out('https://mempool.space/tx/' + require('./vending.cjs').transactions.payment, 'Payment transaction')
+  }
+];
+
+function hex(value) {
+  assert.match(value, /^[0-9a-f]{64}$/);
+  return value;
+}
+function transaction(file) {
+  const t = read(file);
+  assert.ok(Number.isSafeInteger(t.vout[0].value) && Number.isSafeInteger(t.status.block_height));
+  return {id: hex(t.txid), value: t.vout[0].value, height: t.status.block_height};
+}
+for (const [i,d] of demos.entries()) {
+  const prefix = i ? modes[i] + '/' : '';
+  const output = run('verify.cjs',d.flag);
+  assert(output.includes('signature PASS'));
+  d.id = modes[i];
+  d.spend = transaction(prefix + 'spend0');
+  d.fund = transaction(prefix + 'fund0');
+  const statement = read(prefix + 'data__' + d.id + '__statement.json');
+  d.digest = hex(statement.digest.slice(2));
+  d.program = hex(statement.program_vkey.slice(2));
+  d.route = i ? 'Bitcoin → Bitcoin' : 'Ethereum → Bitcoin';
+  d.number = '0' + (i+1);
+}
+const result = JSON.parse(run('payments.cjs', '--json'));
+assert.equal(result.status, 'verified');
+assert.equal(result.statementDigest, demos[2].digest);
+assert.equal(result.tip, 980826);
+assert.deepEqual(result.payments.map(p=>[p.height,p.sats,p.confirmations,p.reason]),[[980814,600,13,'TAG_LENGTH'],[980823,600,4,'MATCH']]);
+const [early,late] = result.payments;
+hex(early.tagHex);
+assert.equal(late.tagHex, early.tagHex + result.statementDigest);
+assert.equal(early.script, late.script);
+assert.match(early.script,/^[a-f0-9]{44}$/);
+
+const nav = [['index','Overview'],['payments','Payment checker'],['verify','Verify yourself']];
+const mark = `<svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true">${Array.from({length:7},(_,i)=>`<path d="M1 ${16+i/2} C10 ${-23+6*i}, 28 ${58-6*i}, 37 ${18-i/2}" fill="none" stroke="currentColor" stroke-width="1.6"/>`).join('')}</svg>`;
+const github = `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg>`;
+const pages = new Map();
+function page(id,title,body) {
+  pages.set(id, `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>${title} · Taxis Verification</title>
+<link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap top"><a class="brand" href="index.html">${mark}Taxis<span>Verification</span></a>
+<nav aria-label="Main">${nav.map(([slug,text])=>`<a href="${slug}.html"${slug===id?' aria-current="page"':''}>${text}</a>`).join('')}</nav>
+<a class="git" href="${repo}" target="_blank" rel="noopener noreferrer">${github} GitHub ${arrow}</a></div></header>
+<main id="main">${body}</main>
+<footer class="wrap"><span>Independent research by ${out('https://github.com/dialethia','dialethia')}</span>
+<span>Based on ${out('https://tacit.finance/taxis/','Tacit Taxis')} by z0r0z</span>
+${out(repo+'/tree/'+revision,'Replay 07dfb3e')}</footer></body></html>
+`);
+}
+
+const drawing = name => `<canvas data-art="${name}" aria-hidden="true"></canvas>`;
+const badge = '<span class="badge"><span aria-hidden="true">✓</span> Verified</span>';
+page('index','Overview',`<div class="hero"><div class="wrap lead">
+<div class="copy"><div class="eyebrow"><i></i> Independent verification</div>
+<h1>Bitcoin locks,<br><em>proof by proof.</em></h1>
+<p>Taxis ties a Bitcoin payout to a condition. Follow the evidence behind three mainnet demonstrations.</p>
+<div class="actions"><a class="button" href="#demos">Explore demos <span>↓</span></a>
+<a class="plain" href="verify.html">Verify yourself <span>→</span></a></div></div>
+<div class="field">${drawing('wave')}</div>
+</div></div>
+<section class="wrap" id="demos"><div class="heading"><h2>Mainnet demonstrations</h2>
+<span class="stamp">19–20 Dec 2026</span></div>
+<div class="cards">${demos.map(d=>`<a class="card" href="${d.id}.html">
+<div class="art">${drawing(d.id)}<span class="mono">${d.number} / ${d.type}</span>${badge}</div>
+<div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
+<div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
+<p class="small">Each “Verified” label refers to the published proof and the Bitcoin spend signature. Each demo explains the limits of those checks.</p>
+<a class="banner" href="payments.html"><div><span class="eyebrow">Payment checker</span>
+<h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
+<span class="button">Compare payments →</span></a></section>`);
+
+const back = '<a class="back" href="index.html#demos">← All demonstrations</a>';
+const code = (label,value) => `<div class="code"><div><span>${label}</span><button type="button" data-copy>Copy</button></div><code>${value}</code></div>`;
+const txLink = t => out('https://mempool.space/tx/' + t.id,'Block '+num(t.height));
+for (const [i,d] of demos.entries()) {
+  const next = demos[(i+1)%3];
+  const gist = proofFiles + (i ? '77ee9193ca2f21527c8dc045e58193f2f335482e':'699aafe81ac1f76f5d20f88b210b19ab52a41535');
+  page(d.id,d.name,`<div class="wrap inner">
+    ${back}<div class="cover panel"><div><div class="eyebrow">${d.number} / ${d.route}</div>
+    <h1>${d.name}</h1><p>${d.question}</p>${badge} Proof and Bitcoin signature</div>${drawing(d.id)}</div>
+    <div class="split"><section><h2>The condition</h2><p>${d.condition}</p>
+    <h2>Transaction trail</h2><ol class="trail">
+    <li><h3>${num(d.fund.value)} sats locked</h3><p>Output 0 funded a Taproot address reconstructed from the published lock metadata.</p>${txLink(d.fund)}</li>
+    <li><h3>${d.event}</h3><p>${d.detail}</p>${d.extra}</li>
+    <li><h3>${num(d.spend.value)} sats paid out</h3><p>The key-path spend paid a ${num(d.fund.value-d.spend.value)}-sat fee. The signature verified against the funded output.</p>${txLink(d.spend)}</li>
+    </ol></section>
+    <aside><h2>What was checked</h2>
+    <details open><summary>Published proof</summary><p>The Groth16 proof verified against the published key. Changing each of the five public inputs separately caused verification to fail.</p></details>
+    <details><summary>Lock header</summary><p>${i===2?'Unavailable. The publisher discarded the lock file after the demonstration.':'The first 272 bytes match the pinned header hash. The replay checked the statement seed, public inputs and derived nonce against that header.'}</p></details>
+    <details><summary>Bitcoin spend</summary><p>The verifier reconstructed the transaction signing message and checked its Schnorr signature. This does not establish how the signer obtained the key.</p></details>
+    <details><summary>Identifiers and sources</summary>${code('Statement digest',d.digest)}${code('Program identifier','0x'+d.program)}${code('Funding transaction',d.fund.id)}${code('Redemption transaction',d.spend.id)}
+    <p>${out(gist,'Published artifacts')} · ${out(source+d.file,'Replay notes')}</p></details>
+    <h3>Evidence limits</h3><p>${d.caveat}</p>
+    <a class="button" href="verify.html#${d.id}">Reproduce this result →</a></aside></div>
+    <div class="next">${back}<a class="plain" href="${next.id}.html">Next demo · ${next.name} →</a></div></div>`);
+}
+
+function half(label,value) {
+  return `<div><h3>${label}</h3><div class="bytes" aria-label="${value || 'Absent'}">${(value ? value.match(/../g) : Array(32).fill('·')).map(x=>`<span>${x}</span>`).join('')}</div></div>`;
+}
+page('payments','Payment checker',`<div class="wrap inner">
+<div class="eyebrow"><i></i> Payment checker / block 980,826</div>
+<h1>Two payments, <em>one match.</em></h1>
+<p class="intro">Both transactions sent 600 sats to the same Bitcoin address. Both reached the two confirmations required by Vending. Only one carried the full 64-byte tag.</p>
+<div class="filters" hidden role="group" aria-label="Highlight tag bytes"><button type="button" aria-pressed="true" data-part="all">Full tags</button><button type="button" aria-pressed="false" data-part="shared">Shared bytes</button><button type="button" aria-pressed="false" data-part="digest">Digest</button></div>
+<p id="hint" class="small" aria-live="polite">Each pair of hexadecimal digits represents one byte. Dots mark missing bytes.</p>
+<div class="pair">${result.payments.map((p,i)=>`<article class="panel ${i?'yes':'no'}"><div class="heading"><h2>Payment ${i?'B':'A'}</h2><b>${i?'✓ Public match':'× Tag too short'}</b></div>
+<p>Block ${num(p.height)} · ${p.confirmations} confirmations</p>
+<div class="facts"><span>OP_RETURN payload</span><span>${p.tagBytes} / 64 bytes</span></div>
+<div class="parts">${half('First 32 bytes',p.tagHex.slice(0,64))}${half(i?'Statement digest':'Missing digest',p.tagHex.slice(64))}</div>
+<p>${i?'The first half is a valid public-key coordinate. The second matches the digest, a fingerprint of the lock’s statement.':'The tag ends after the first 32 bytes. No digest connects it to this statement.'}</p>
+<details><summary>Transaction details</summary>${code('Transaction ID',hex(p.txid))}${code('Output 0 script',p.script)}${code('OP_RETURN script','6a'+p.tagBytes.toString(16)+p.tagHex)}${out('https://mempool.space/tx/'+p.txid,'Open transaction')}</details></article>`).join('')}</div>
+<div class="reading"><h2>What the tags tell us</h2>
+<p>Both start with the same 32 bytes. Payment A predates the funding of the Vending lock. It serves as a comparison, and we draw no conclusion about the sender’s intent.</p>
+<p>The replay checks two historical transactions. A public match does not identify the private payment witness, prove control of a key or guarantee that anyone can redeem a lock today.</p>
+<details><summary>How the comparison works</summary><p>Both transactions were checked against the same minimum amount, payment script, confirmation count and tag rules. For each transaction the replay checked two explorers’ Merkle paths against linked Bitcoin block headers. The published Vending proof and separate redemption signature also verified. The original lock header was unavailable.</p>${code('Expected digest',result.statementDigest)}</details>
+<div class="actions"><a class="button" href="verify.html#payments">Run the checker →</a><a class="plain" href="vending.html">Vending demo →</a></div></div></div>`);
+
+page('verify','Verify yourself',`<div class="wrap inner reading"><div class="eyebrow"><i></i> Reproduction guide</div>
+<h1>Verify <em>yourself.</em></h1>
+<p class="intro">Run the checks that produced this snapshot. You’ll need Git, Node.js 20 or newer, npm and curl. No wallet or funds are needed.</p>
+<section><h2>Set up the replay</h2><p>Use the pinned revision of the ${out(repo,'verification repository')}. Run each step from the same terminal.</p>
+${code('Install once',`git clone ${repo}.git
+cd taxis-verification
+git checkout --detach ${revision}
+npm ci --ignore-scripts`)}</section>
+<p>The fetch commands download public files. Verification runs locally and should exit with code zero. A failed download leaves the evidence incomplete. Retry the fetch before interpreting the result.</p>
+${[...demos,{id:'payments',name:'Payment checker',file:'PAYMENTS.md'}].map((d,i)=>`<section id="${d.id}"><h2>${d.name}</h2>
+${code('Fetch online',[
+'node fetch.cjs\nnode fetch.cjs --bitcoin',
+'node fetch.cjs --tripwire',
+'node fetch.cjs --vending',
+'node fetch.cjs --vending\nnode fetch.cjs --tripwire\nnode fetch.cjs --payments'][i])}
+${code('Check offline',i===3?'node payments.cjs\nnode --test payments.test.cjs\nnode report.cjs':'node verify.cjs '+d.flag)}
+<p>${['Look for the proof, header, Taproot address and Bitcoin signature checks to pass. The exact Ethereum balance was observed separately.','Check the trigger at 980,835, second confirmation at 980,836 and redemption at 980,841.','Expect the unavailable-header notice, payment at 980,823 and redemption at 980,826.','Expect TAG_LENGTH for the first payment and MATCH for the second. Open the printed HTML path for the comparison.'][i]}</p>
+<a class="plain" href="${d.id}.html">View result →</a> · ${out(source+d.file,'Technical notes')}</section>`).join('')}
+<section><h2>Where the checks stop</h2><p>The replay uses the published program identifiers and verifier key. It does not generate proofs, open full locks, validate full chains or prove the signing key could only have come from the proof. These pages are historical snapshots. They do not run the verifier in your browser.</p></section></div>`);
+
+for (const [id,html] of pages) writeFileSync(path.join(__dirname,'site',id+'.html'),html);
+console.log('Wrote',pages.size,'pages from checked records.');

@@ -1,0 +1,29 @@
+# Taxis Verification · local exhibit
+
+Open [site/index.html](site/index.html) directly in a browser. The six pages use relative links, bundled fonts and locally drawn diagrams. No server, wallet, analytics or external requests are required. Source links and block explorer links leave the site when selected.
+
+The HTML records a historical replay of [07dfb3e](https://github.com/dialethia/taxis-verification/tree/07dfb3eaf49a339cf6528fc7c4a0b2f79aec7882). The browser displays the results and highlights portions of the two tags. It does not verify proofs or evaluate new payments. The exact Ethereum observation comes from that revision’s README. It is separate from the proof inputs.
+
+## Rebuild locally
+
+Use Node 20 or newer, npm and curl in the repository root. The first five fetches populate ignored public fixtures. Skip them if all fixtures are available.
+
+```sh
+npm ci --ignore-scripts
+node fetch.cjs
+node fetch.cjs --bitcoin
+node fetch.cjs --tripwire
+node fetch.cjs --vending
+node fetch.cjs --payments
+node build-site.cjs
+```
+
+The generator runs the existing offline verification commands and payment comparison before writing pages. A failed verification leaves the previous snapshot in place. Revisit the revision, text, links and fixture assumptions when changing the examples. The generated pages are checked in so they work without dependencies.
+
+## Browser checks
+
+With Chrome installed, point PLAYWRIGHT at a local playwright-core installation and run `node site.test.cjs`. The test runs offline, stubs clipboard writes, exercises the highlight and copy controls, checks page widths and local links, and reports unexpected network requests.
+
+## Attribution
+
+This is an independent project by dialethia. The demonstrations and published materials are from [z0r0z](https://tacit.finance/taxis/). The diagrams are decorative. The fonts are Instrument Serif, IBM Plex Mono and Schibsted Grotesk from [Tacit’s font directory](https://github.com/z0r0z/tacit/tree/6eb858d292aac2a765d41dee47864e3fa34f1a52/dapp/fonts). Their SIL Open Font Licenses are included in site/fonts.
