@@ -13,8 +13,11 @@ node fetch.cjs --tripwire
 node fetch.cjs --payments
 node payments.cjs
 node payments.cjs --json
+node report.cjs
 node --test payments.test.cjs
 ```
+
+For a side-by-side view, open the local HTML path printed by `node report.cjs`. Expand the transaction details to compare the raw scripts. The report needs no server, JavaScript or network. It is a snapshot at block 980826. A failed check leaves any previous snapshot unchanged.
 
 The payments fetch adds only two Merkle branches for the earlier transaction under ignored `data/payments/`. The comparison and tests run offline. The earlier transaction is also Tripwire's trigger origin. No Tripwire proof or lock header is needed for this comparison.
 
