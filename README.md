@@ -6,6 +6,8 @@ This is an independent replay of [z0r0z's published demonstration](https://gist.
 
 For the Bitcoin-to-Bitcoin replays, see [Tripwire](TRIPWIRE.md) and [Vending](VENDING.md).
 
+[Compare two 600-sat payments](PAYMENTS.md) to see why the Vending gate accepts only one tag format.
+
 ## Try it
 
 From the repository root, use Node.js 20 or newer, npm and curl. No wallet, RPC credentials, proving machine or full lock download required.

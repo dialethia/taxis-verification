@@ -28,18 +28,31 @@ function serialize(t) {
   ]);
 }
 
-function checkVendingPayment(tx, stmt, digest, sn) {
+// Evaluate public payment terms independently of which fixture supplied the outputs.
+function paymentReason(outputs, stmt, digest, sn, confirmations) {
   const price = Number(stmt.readBigUInt64LE(65));
   const script = stmt.subarray(74, 96).toString("hex");
-  function check(outputs) {
-    assert(outputs.some((o) => o.scriptpubkey === script && o.value >= price), "payment required");
-    const tags = outputs.filter((o) => o.scriptpubkey.startsWith("6a"));
-    assert(tags.length === 1, "expected one OP_RETURN");
-    const tag = hex(tags[0].scriptpubkey);
-    assert(tag.length === 66 && tag[1] === 0x40, "bad push");
-    assert(tag.subarray(34).equals(digest), "wrong statement digest");
-    // Check the public x-coordinate only. The claimant signature is a private witness.
+  if (confirmations < stmt.readUInt16LE(96)) return "CONFIRMATIONS";
+  if (!outputs.some((o) => o.scriptpubkey === script && o.value >= price)) return "PAYMENT";
+  const tags = outputs.filter((o) => o.scriptpubkey.startsWith("6a"));
+  if (tags.length !== 1) return "TAG_COUNT";
+  const tag = hex(tags[0].scriptpubkey);
+  if (tag.length !== 66) return "TAG_LENGTH";
+  if (tag[1] !== 0x40) return "TAG_PUSH";
+  if (!tag.subarray(34).equals(digest)) return "DIGEST";
+  // Only the public x-coordinate can be checked here. The signature is private.
+  try {
     sn.utils.lift_x(BigInt("0x" + tag.subarray(2, 34).toString("hex")));
+  } catch {
+    return "CLAIMANT";
+  }
+  return "MATCH";
+}
+
+function checkVendingPayment(tx, stmt, digest, sn, confirmations) {
+  const script = stmt.subarray(74, 96).toString("hex");
+  function check(outputs) {
+    assert.equal(paymentReason(outputs, stmt, digest, sn, confirmations), "MATCH");
   }
   check(tx.vout);
   const [paid, tag] = tx.vout;
@@ -49,23 +62,25 @@ function checkVendingPayment(tx, stmt, digest, sn) {
   const short = { ...paid, value: 599 };
   const alter = (scriptpubkey) => ({ ...tag, scriptpubkey });
   check([{ ...paid, value: 601 }, tag]);
-  assert.throws(() => check([short, tag]), /payment required/);
-  assert.throws(() => check([short, short, tag]), /payment required/);
-  assert.throws(() => check([{ ...paid, scriptpubkey: "00" }, tag]), /payment required/);
-  assert.throws(() => check([paid]), /expected one OP_RETURN/);
-  assert.throws(() => check([paid, tag, tag]), /expected one OP_RETURN/);
-  assert.throws(() => check([paid, alter("6a4c" + tag.scriptpubkey.slice(4))]), /bad push/);
-  assert.throws(() => check([paid, alter("6a40" + "ff".repeat(32) + digest.toString("hex"))]));
-  assert.throws(() => check([paid, alter(tag.scriptpubkey.slice(0, 68) + "00".repeat(32))]), /wrong statement digest/);
+  assert.throws(() => check([short, tag]), /PAYMENT/);
+  assert.throws(() => check([short, short, tag]), /PAYMENT/);
+  assert.throws(() => check([{ ...paid, scriptpubkey: "00" }, tag]), /PAYMENT/);
+  assert.throws(() => check([paid]), /TAG_COUNT/);
+  assert.throws(() => check([paid, tag, tag]), /TAG_COUNT/);
+  assert.throws(() => check([paid, alter("6a4c" + tag.scriptpubkey.slice(4))]), /TAG_PUSH/);
+  assert.throws(() => check([paid, alter("6a40" + "ff".repeat(32) + digest.toString("hex"))]), /CLAIMANT/);
+  assert.throws(() => check([paid, alter(tag.scriptpubkey.slice(0, 68) + "00".repeat(32))]), /DIGEST/);
 }
 
-module.exports = function checkChain({ demo, digest, stmt, json, sha, output, tagged, sn }) {
-  const { transactions } = demo;
+function chainEvidence({ demo, stmt, json, sha }) {
   const vending = demo.name === "vending";
   const double = (bytes) => sha(sha(bytes));
   const blocks = new Map();
   for (const top of demo.batches)
-    for (const b of json("blocks" + top)) blocks.set(b.height, b);
+    for (const b of json("blocks" + top)) {
+      assert(!blocks.has(b.height), "duplicate block");
+      blocks.set(b.height, b);
+    }
 
   const checkpoint = stmt.readUInt32LE(25);
   const inclusion = vending ? 980823 : 980835;
@@ -105,15 +120,23 @@ module.exports = function checkChain({ demo, digest, stmt, json, sha, output, ta
     }
     assert(node.equals(reverse(blocks.get(height).merkle_root)), "wrong Merkle root");
   }
+  function validateTransaction(t, txid, height) {
+    assert.equal(t.txid, txid);
+    assert.deepEqual(double(serialize(t)), reverse(t.txid));
+    assert.equal(t.status.confirmed, true);
+    assert.equal(t.status.block_height, height);
+    if (blocks.has(height)) assert.equal(t.status.block_hash, blocks.get(height).id);
+    return t;
+  }
+  return { checkBranch, validateTransaction, inclusion, blocks };
+}
+
+module.exports = function checkChain({ demo, digest, stmt, json, sha, output, tagged, sn }) {
+  const vending = demo.name === "vending";
+  const { checkBranch, validateTransaction, inclusion } = chainEvidence({ demo, stmt, json, sha });
   for (const i of [0, 1]) {
     function transaction(role, height) {
-      const t = json(role + i);
-      assert.equal(t.txid, transactions[role]);
-      assert.deepEqual(double(serialize(t)), reverse(t.txid));
-      assert.equal(t.status.confirmed, true);
-      assert.equal(t.status.block_height, height);
-      if (blocks.has(height)) assert.equal(t.status.block_hash, blocks.get(height).id);
-      return t;
+      return validateTransaction(json(role + i), demo.transactions[role], height);
     }
     const fund = transaction("fund", vending ? 980821 : 980834);
     const spend = transaction("spend", vending ? 980826 : 980841);
@@ -123,7 +146,7 @@ module.exports = function checkChain({ demo, digest, stmt, json, sha, output, ta
       assert.equal(paid.vin[0].txid, fund.txid);
       assert.equal(paid.vin[0].vout, 1);
       assert.equal(fund.vout[1].value, 2565);
-      checkVendingPayment(paid, stmt, digest, sn);
+      checkVendingPayment(paid, stmt, digest, sn, 980826 - inclusion + 1);
       checkBranch(fund.txid, json("fundBranch" + i), 980821, 2300);
       const proof = json("paymentBranch" + i);
       checkBranch(paid.txid, proof, inclusion, 2069);
@@ -167,3 +190,6 @@ module.exports = function checkChain({ demo, digest, stmt, json, sha, output, ta
     console.log("Separate lock 1000 sats at 980834, redemption 850 sats at 980841, signature PASS");
   }
 };
+
+module.exports.chainEvidence = chainEvidence;
+module.exports.paymentReason = paymentReason;

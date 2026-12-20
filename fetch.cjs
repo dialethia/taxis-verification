@@ -1,5 +1,5 @@
-if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire", "--vending"].includes(process.argv[2])) {
-  console.error("Usage: node fetch.cjs [--bitcoin | --tripwire | --vending]");
+if (process.argv.length > 3 || ![undefined, "--bitcoin", "--tripwire", "--vending", "--payments"].includes(process.argv[2])) {
+  console.error("Usage: node fetch.cjs [--bitcoin | --tripwire | --vending | --payments]");
   process.exit(2);
 }
 const vending = process.argv[2] === "--vending";
@@ -36,7 +36,12 @@ function save(name, body, digest) {
   fs.writeFileSync("data/" + name, body);
   console.log(name, body.length, "bytes");
 }
-if (demo) {
+if (process.argv[2] === "--payments") {
+  const { origin } = require("./tripwire.cjs").transactions;
+  fs.mkdirSync("data/payments", { recursive: true });
+  for (const [i, api] of ["https://mempool.space/api/", "https://blockstream.info/api/"].entries())
+    save("payments/branch" + i, get(api + "tx/" + origin + "/merkle-proof", 10000));
+} else if (demo) {
   const { transactions, manifestHash, headerHash } = demo;
   const folder = demo.name + "/";
   fs.mkdirSync("data/" + folder, { recursive: true });
