@@ -57,3 +57,7 @@ This is a provider observation. Neither that exact balance nor the block number 
 The replay takes the published program identifier and verification key as given. In earlier work I reconstructed the key and compared it byte for byte with the published copy. This replay uses the published copy directly. Its SHA-256 is `bee8798789a88ad622117d9732f976b22cb4518ca2effcbbdc3a447648c0d850`. The manifest checks establish file consistency. They don't authenticate the publisher.
 
 I didn't regenerate the proof, rebuild the guest, replay the ceremony, verify Ethereum consensus or open the full lock. Bitcoin checked a signature. Demonstrating that the proof was the only possible source of the signing key would require additional evidence. This is a check of one published example, with no claim about other locks.
+
+## License
+
+[MIT](LICENSE) applies to this repository. The public artifacts fetched separately remain subject to their respective terms.
