@@ -14,7 +14,7 @@
 <section><h2>Set up the replay</h2><p>Use the pinned revision of the <a class="out" href="https://github.com/dialethia/taxis-verification" target="_blank" rel="noopener noreferrer">verification repository <span aria-hidden="true">↗</span></a>. Run each step from the same terminal.</p>
 <div class="code"><div><span>Install once</span><button type="button" data-copy>Copy</button></div><code>git clone https://github.com/dialethia/taxis-verification.git
 cd taxis-verification
-git checkout --detach a95963486c94a6ada314ec2ecf1be9cc121451fa
+git checkout --detach ba821b7520c99ce78279f2732d9e7adb33efe01a
 npm ci --ignore-scripts</code></div></section>
 <p>The fetch commands download public files. Verification runs locally and should exit with code zero. A failed download leaves the evidence incomplete. Retry the fetch before interpreting the result.</p>
 <section id="75eth"><h2>75 ETH</h2>
@@ -22,15 +22,15 @@ npm ci --ignore-scripts</code></div></section>
 node fetch.cjs --bitcoin</code></div>
 <div class="code"><div><span>Check offline</span><button type="button" data-copy>Copy</button></div><code>node verify.cjs --bitcoin</code></div>
 <p>Look for the proof, header, Taproot address and Bitcoin signature checks to pass. The exact Ethereum balance was observed separately.</p>
-<a class="plain" href="75eth.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/a95963486c94a6ada314ec2ecf1be9cc121451fa/README.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section><section id="tripwire"><h2>Tripwire</h2>
+<a class="plain" href="75eth.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/ba821b7520c99ce78279f2732d9e7adb33efe01a/README.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section><section id="tripwire"><h2>Tripwire</h2>
 <div class="code"><div><span>Fetch online</span><button type="button" data-copy>Copy</button></div><code>node fetch.cjs --tripwire</code></div>
 <div class="code"><div><span>Check offline</span><button type="button" data-copy>Copy</button></div><code>node verify.cjs --tripwire</code></div>
 <p>Check the trigger at 980,835, second confirmation at 980,836 and redemption at 980,841.</p>
-<a class="plain" href="tripwire.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/a95963486c94a6ada314ec2ecf1be9cc121451fa/TRIPWIRE.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section><section id="vending"><h2>Vending</h2>
+<a class="plain" href="tripwire.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/ba821b7520c99ce78279f2732d9e7adb33efe01a/TRIPWIRE.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section><section id="vending"><h2>Vending</h2>
 <div class="code"><div><span>Fetch online</span><button type="button" data-copy>Copy</button></div><code>node fetch.cjs --vending</code></div>
 <div class="code"><div><span>Check offline</span><button type="button" data-copy>Copy</button></div><code>node verify.cjs --vending</code></div>
 <p>Expect the unavailable-header notice, payment at 980,823 and redemption at 980,826.</p>
-<a class="plain" href="vending.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/a95963486c94a6ada314ec2ecf1be9cc121451fa/VENDING.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section><section id="payments"><h2>Payment checker</h2>
+<a class="plain" href="vending.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/ba821b7520c99ce78279f2732d9e7adb33efe01a/VENDING.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section><section id="payments"><h2>Payment checker</h2>
 <div class="code"><div><span>Fetch online</span><button type="button" data-copy>Copy</button></div><code>node fetch.cjs --vending
 node fetch.cjs --tripwire
 node fetch.cjs --payments</code></div>
@@ -38,14 +38,14 @@ node fetch.cjs --payments</code></div>
 node --test payments.test.cjs
 node report.cjs</code></div>
 <p>Expect TAG_LENGTH for the first payment and MATCH for the second. Open the printed HTML path for the comparison.</p>
-<a class="plain" href="payments.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/a95963486c94a6ada314ec2ecf1be9cc121451fa/PAYMENTS.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section>
+<a class="plain" href="payments.html">View result →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/ba821b7520c99ce78279f2732d9e7adb33efe01a/PAYMENTS.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section>
 <section id="claimant"><h2>Claimant-bound output</h2>
 <p>This experiment uses two raw Bitcoin transactions and public keys bundled with the checker. After setup you can skip all fetch commands.</p>
 <div class="code"><div><span>Check offline</span><button type="button" data-copy>Copy</button></div><code>node claimant.cjs
 node --test claimant.test.cjs</code></div>
 <p>Compare the printed address and signature digest with the experiment. All seven tests should pass.</p>
-<a class="plain" href="claimant.html">View experiment →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/a95963486c94a6ada314ec2ecf1be9cc121451fa/CLAIMANT.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section>
+<a class="plain" href="claimant.html">View experiment →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/ba821b7520c99ce78279f2732d9e7adb33efe01a/CLAIMANT.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section>
 <section><h2>Where the checks stop</h2><p>The replay uses the published program identifiers and verifier key. It does not generate proofs, open full locks, validate full chains or prove the signing key could only have come from the proof. These pages are historical snapshots. They do not run the verifier in your browser.</p></section></div></main>
 <footer class="wrap"><span>Independent research by <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a></span>
 <span>Based on <a class="out" href="https://tacit.finance/taxis/" target="_blank" rel="noopener noreferrer">Tacit Taxis <span aria-hidden="true">↗</span></a> by z0r0z</span>
-<a class="out" href="https://github.com/dialethia/taxis-verification/tree/a95963486c94a6ada314ec2ecf1be9cc121451fa" target="_blank" rel="noopener noreferrer">Replay a959634 <span aria-hidden="true">↗</span></a></footer></body></html>
+<a class="out" href="https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a" target="_blank" rel="noopener noreferrer">Replay ba821b7 <span aria-hidden="true">↗</span></a></footer></body></html>

@@ -29,7 +29,7 @@ async function main() {
       if (slug === 'claimant') {
         const result = require('./claimant.cjs').replay();
         const body = await p.locator('main').textContent();
-        for (const value of [result.address,result.digest,result.funding,result.spending,'Experimental','no Taxis proof']) {
+        for (const value of [result.address,result.digest,result.funding,result.spending,'Experimental','no Taxis proof','This replay did not compare the claimant’s public key with a Taxis proof statement.']) {
           assert.ok(body.includes(value),value);
         }
       }

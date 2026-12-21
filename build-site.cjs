@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const run = (...args) => execFileSync(process.execPath, args, {cwd: __dirname, encoding: 'utf8'});
 const read = name => JSON.parse(readFileSync(path.join(__dirname, 'data', name)));
-const revision = 'a95963486c94a6ada314ec2ecf1be9cc121451fa';
+const revision = 'ba821b7520c99ce78279f2732d9e7adb33efe01a';
 const repo = 'https://github.com/dialethia/taxis-verification';
 const source = repo + '/blob/' + revision + '/';
 const proofFiles = 'https://gist.github.com/z0r0z/4d9c615db3ae77c13b03dfc939e6df76/';
@@ -191,7 +191,7 @@ ${out('https://blockstream.info/tx/'+bound.spending,'Spend transaction')}</li></
 ${code('Internal key',bound.internal)}${code('Output key',bound.output)}</details>
 <details><summary>Spend signature</summary><p>The signature verified against the output key and the transaction message. Changing the signature, input amount or verification key made the check fail.</p>
 ${code('Signature digest',bound.digest)}${code('Funding transaction',bound.funding)}${code('Spend transaction',bound.spending)}</details>
-<h3>What remains unknown</h3><p>The signature alone cannot tell us who held each key. The author reports that single-key attempts failed. Those refusals are outside this replay. The refund script offers a separate spending path.</p>
+<h3>What remains unknown</h3><p>This replay did not compare the claimant’s public key with a Taxis proof statement. The signature alone cannot tell us who held each key. The author reports that single-key attempts failed. Those refusals are outside this replay. The refund script offers a separate spending path.</p>
 <p>${out(proofFiles+'47ac43318d4f21972ef9557765ad03382c96031a#file-9-claimant-bound-md','Original experiment')} · ${out(source+'CLAIMANT.md','Replay notes')}</p>
 <a class="button" href="verify.html#claimant">Reproduce this result →</a></aside></div></div>`);
 

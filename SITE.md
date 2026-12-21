@@ -2,7 +2,7 @@
 
 Open [site/index.html](site/index.html) directly in a browser. The seven pages use relative links, bundled fonts and locally drawn diagrams. No server, wallet, analytics or external requests are required. Source links and block explorer links leave the site when selected.
 
-The HTML records a historical replay of [a959634](https://github.com/dialethia/taxis-verification/tree/a95963486c94a6ada314ec2ecf1be9cc121451fa). The browser displays the results and highlights portions of the two tags. It does not verify proofs or evaluate new payments. The exact Ethereum observation comes from that revision’s README. It is separate from the proof inputs.
+The HTML records a historical replay of [ba821b7](https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a). The browser displays the results and highlights portions of the two tags. It does not verify proofs or evaluate new payments. The exact Ethereum observation comes from that revision’s README. It is separate from the proof inputs.
 
 ## Rebuild locally
 
