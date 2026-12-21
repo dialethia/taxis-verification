@@ -26,6 +26,16 @@ async function main() {
       ids[url] = await p.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
       links.push(...await p.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href)));
       assert.equal(await p.locator('h1').count(),1);
+      if (slug === 'explainer') {
+        const destinations = await p.locator('.hero .lede a, #pool .head a, .further a').evaluateAll(nodes =>
+          nodes.map(a => [a.href, a.relList.contains('noreferrer')]));
+        const official = 'https://tacit.finance/';
+        assert.deepEqual(destinations, [
+          'https://x.com/z0r0zzz', official+'taxis/', official+'starfish/', official,
+          official, official+'starfish/docs/', official+'taxis/#build',
+          'https://github.com/dialethia/taxis-verification'
+        ].map(url => [url,true]));
+      }
       if (slug === 'claimant') {
         const result = require('./claimant.cjs').replay();
         const body = await p.locator('main').textContent();
