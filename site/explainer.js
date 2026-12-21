@@ -213,6 +213,7 @@ function render(progress) {
   $('#check').setAttribute('aria-disabled', String(!s.proof || s.passed));
   $('#challenge').hidden = !s.passed;
   $('#to-lock').hidden = s.checked !== 'pass';
+  $('#after-recheck').hidden = !(s.rechecked && s.checked === 'pass');
   $('#to-bitcoin').hidden = !s.open;
   // Keep only the latest result highlighted while trying alternative inputs.
   const original = s.checked === 'pass' && !s.rechecked;
@@ -228,7 +229,7 @@ function render(progress) {
   $('#open').setAttribute('aria-disabled', String(s.open || !s.checked));
   $('#lock-status').dataset.result = s.open ? 'pass' : s.tried && s.checked === 'fail' ? 'fail' : '';
   say($('#lock-status'), s.open ? 'Open. You have the simulated key to spend the 7,000 sats.'
-    : !s.proof ? (s.tried ? 'It stays closed. Go back a step and generate a proof.' : 'Closed. It needs a proof.')
+    : !s.proof ? 'Closed. It needs a proof.'
     : !s.passed ? 'Closed. Check the original proof in step 2 first.'
     : s.altered >= 0 ? (s.tried ? `It stays closed. Restore the ${name} in the proof step.` : 'Closed. One of the inputs has been altered.')
     : s.checked !== 'pass' ? 'Closed. Recheck the original values in step 2.' : 'Closed. Try your verified proof.');

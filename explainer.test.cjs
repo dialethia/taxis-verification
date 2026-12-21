@@ -48,6 +48,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     click('#check');
     check(!q('#challenge').hidden && !q('#to-lock').hidden && text('#check-status').startsWith('Pass'),'original first');
     outcome('#check-status','pass');
+    check(getComputedStyle(q('#retry-status')).display!=='none','live feedback ready');
     const green=getComputedStyle(q('#check-status')).color;
     check(getComputedStyle(q('.gauge')).color===green,'pass drawing');
     click('#open');click('#sign');
@@ -65,6 +66,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     }
     click('#recheck');click('#open');click('#sign');
     outcome('#retry-status','pass');
+    check(!q('#after-recheck').hidden,'continue below the optional controls');
     check(text('#retry-status').startsWith('Pass') && text('#sign-status').startsWith('Signed'),'valid');
     click('[data-eth="75"]');click('[data-key="lock"]');
     check(text('#sign-status').startsWith('Signed') && !watch.takeRecords().length,'unchanged outputs');
@@ -96,6 +98,22 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
    });
    assert.ok(result);
    if(width===390){
+    await page.evaluate(()=>{document.querySelector('#prove').click();document.querySelector('#check').click()});
+    for(const [width,height] of [[390,720],[390,844],[412,915],[430,932],[768,1024]]){
+     await page.setViewportSize({width,height});
+     await page.evaluate(()=>{
+      const first=document.querySelector('[data-alter]');
+      first.focus();
+      scrollBy(0,first.getBoundingClientRect().top-360);
+     });
+     await page.keyboard.press('Shift+Tab');
+     assert.ok(await page.evaluate(()=>{
+      const link=document.querySelector('#to-lock');
+      return document.activeElement===link && link.getBoundingClientRect().top>=document.querySelector('#proof .art').getBoundingClientRect().bottom+4;
+     }), 'reverse tab at '+width+'x'+height);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>document.querySelector('#reset').click());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.evaluate(()=>document.querySelector('#prove').click());
     assert.match(await page.textContent('#prove-status'),/Working/);

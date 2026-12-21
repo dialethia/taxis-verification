@@ -30,7 +30,7 @@
   <div class="band btc">
     <div class="wrap">
       <p class="place">A real experiment</p>
-      <p class="lede">In December 2026, z0r0z tried a version of this idea with 7,000 satoshis (sats), small units of bitcoin. The bitcoin stayed on its own network. Taxis let z0r0z use a condition on Ethereum to control access to the key that could spend it.</p>
+      <p class="lede">In December 2026, z0r0z tried a version of this idea with 7,000 satoshis (sats), small units of bitcoin. The bitcoin stayed on its own network. Taxis was designed to release the key to spend it when a condition on Ethereum was met.</p>
       <a class="press" href="#pool">Try the experiment ↓</a>
       <dl class="legend">
         <div><dt class="tag tag-sim">Simulation</dt><dd>Try different outcomes in your browser. No real money moves.</dd></div>
@@ -48,8 +48,9 @@
   <div class="wrap grid">
     <div class="head">
       <div class="place">01 / 04 · Ethereum · The condition</div>
-      <h2 id="pool-h">Has the pool reached its target?</h2>
-      <p>In this experiment, a file called a Taxis lock holds the key to spending 7,000 sats on Bitcoin. To open it, someone must show that <strong>Starfish, Tacit’s privacy pool on Ethereum, holds at least 75&nbsp;ETH.</strong> ETH is Ethereum’s currency.</p>
+      <h2 id="pool-h">Did the balance reach 75 ETH?</h2>
+      <p>The campaign is imaginary. In the real experiment, the balance of Starfish, a privacy pool on Ethereum built by the Tacit project, stood in for the amount raised.</p>
+      <p>To open a file called a Taxis lock and get the key to the 7,000 sats, someone had to show that <strong>Starfish held at least 75&nbsp;ETH</strong>. ETH is Ethereum’s currency.</p>
       <p>Try 74.99 ETH, then 75 exactly. What changes?</p>
     </div>
     <div class="art" data-in="0" data-out="24"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-pool" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
@@ -64,7 +65,7 @@
           <button type="button" class="chip" data-eth="75">75 exactly</button>
           <button type="button" class="chip" data-eth="76.24">76.24</button>
         </div>
-        <p class="small" id="balance-help">Each new balance starts the walkthrough over.</p>
+        <p class="small" id="balance-help">Changing the balance restarts this walkthrough. A later change in the real pool wouldn’t invalidate a proof about an earlier balance.</p>
         <p class="status" id="pool-status" role="status">Target reached. Now show how you know.</p>
         <a id="to-proof" href="#proof">Next, prove the balance met the target →</a>
       </div>
@@ -99,7 +100,7 @@
         <p class="status" id="check-status" role="status">Generate a proof first.</p>
         <a href="#lock" id="to-lock" hidden>Next, use the proof to open the lock →</a>
         <div id="challenge" hidden>
-          <h3>What if one detail changes?</h3>
+          <h3>Optional · Change one detail</h3>
           <p class="small" id="alter-label">Try changing “Statement”. Imagine someone now asks for 80 ETH instead of 75. Can the same proof establish that higher target? Select the same value again to restore it.</p>
           <div class="choices" role="group" aria-labelledby="alter-label">
             <button type="button" class="chip" data-alter="0" aria-pressed="false">Program</button>
@@ -108,8 +109,13 @@
             <button type="button" class="chip" data-alter="3" aria-pressed="false">Key root</button>
             <button type="button" class="chip" data-alter="4" aria-pressed="false">Nonce</button>
           </div>
+          <details class="small">
+            <summary>What do these five values mean?</summary>
+            <p>Program identifies the code that ran. Statement identifies the condition it checked. Exit code tells you whether the program finished successfully. Key root is a fingerprint of the verification keys. Nonce is an extra number that distinguishes this instance.</p>
+          </details>
           <button type="button" class="press" id="recheck">Check again</button>
           <p class="status" id="retry-status" role="status"></p>
+          <a href="#lock" id="after-recheck" hidden>Continue to the lock →</a>
         </div>
       </div>
       <div class="rec">
@@ -198,8 +204,8 @@
 <section class="chapter page" id="limits" aria-labelledby="limits-h" tabindex="-1">
   <div class="wrap">
     <div class="head">
-      <h2 id="limits-h">What did I verify?</h2>
-      <p>I checked the proof and the Bitcoin signature independently. Both passed. The signature alone can’t tell us whether the signer actually used the proof to get the key.</p>
+      <h2 id="limits-h">What did dialethia verify?</h2>
+      <p>I’m dialethia. I’ve contributed to Tacit, and I independently checked the proof and the Bitcoin signature. Both passed. The signature alone can’t tell us whether the signer actually used the proof to get the key.</p>
     </div>
     <div class="ledger">
       <div class="strand solid">
@@ -230,7 +236,6 @@
       </div>
     </div>
     <p class="sources"><a href="index.html">← All demonstrations</a> · <a href="75eth.html">75 ETH replay</a> · <a href="claimant.html">Claimant experiment</a></p>
-    <p class="sources">I’m dialethia. I ran the independent replay and have also contributed to Tacit.</p>
     <p class="sources">Sources for this demo:
       <a href="https://tacit.finance/taxis/#demo-eth-75" rel="noopener noreferrer">z0r0z’s account</a>,
       <a href="https://github.com/dialethia/taxis-verification" rel="noopener noreferrer">the independent replay</a>,
@@ -249,7 +254,8 @@
     <div class="head">
       <h2 id="claimant-h">Who gets the reward?</h2>
       <p>Suppose the reward belongs to the person who funded the campaign’s final dollar. Reaching the target answers <em>when</em> the reward should be paid. How do you make sure it goes to the right person?</p>
-      <p>This second experiment tests one part of that idea. Spending by the main path takes two keys, one standing in for the lock’s key and one belonging to the intended recipient, or claimant. Try each alone, then both together.</p>
+      <p>This experiment gave the bitcoin two possible ways out. The main path required both a test key standing in for the lock’s key and the intended recipient’s key. That recipient is the claimant. Try each key alone, then both together.</p>
+      <p>A separate refund key could spend the coins after a delay if they were still there. Advance the block number below to see when that option becomes available.</p>
     </div>
     <div class="art"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-claim" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
     <div class="body">
@@ -294,7 +300,7 @@
   <div class="wrap"><div class="head">
     <h2 id="future-h">Back to the reward</h2>
     <p>Imagine a campaign that pays a bitcoin bonus to its final contributor. Ethereum could record who brought the campaign across the line. A Bitcoin payout could then require both evidence of that result and the contributor’s key.</p>
-    <p>The two experiments tested those pieces separately. A working campaign would still need to prove who qualified, connect that person to the right Bitcoin key and give contributors confidence that nobody kept a shortcut to the funds.</p>
+    <p>The first experiment tested a balance threshold. The second tested a payment requiring two keys, using a stand-in for the lock key. Neither identified a final contributor. A working campaign would still need to prove who qualified, connect that person to the right Bitcoin key and give contributors confidence that nobody kept a shortcut to the funds.</p>
     <p><a href="index.html">Explore the evidence behind the demonstrations →</a></p>
   </div></div>
 </section>
