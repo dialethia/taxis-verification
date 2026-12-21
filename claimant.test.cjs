@@ -24,7 +24,8 @@ for (const [name, mutate] of Object.entries({
   // A witness change preserves the txid. Rejection must reach signature verification.
   "spend signature": (f) => {
     const b = Buffer.from(f.spending, "hex");
-    b[b.length - 5] ^= 1;
+    // Use a different bit so the checker's own ^ 1 control cannot undo this change.
+    b[b.length - 5] ^= 2;
     f.spending = b.toString("hex");
   },
 }))

@@ -25,4 +25,4 @@ The checker uses the funded script and amount to reconstruct the [BIP 341](https
 
 ## Limits
 
-A valid signature cannot establish who held the keys, whether anyone deleted their copy or what the node rejected. The refund script provides a separate spending path. The checker does not validate chain inclusion, replay the reported single-key refusals or establish that a proof opened a lock.
+This replay did not compare the claimant’s public key with a Taxis proof statement. A valid signature cannot establish who held the keys, whether anyone deleted their copy or what the node rejected. The refund script provides a separate spending path. The checker does not validate chain inclusion, replay the reported single-key refusals or establish that a proof opened a lock.
