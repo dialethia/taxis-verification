@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="An interactive explainer: how a condition on Ethereum led to a Bitcoin spend, and which parts were independently checked.">
+<meta name="theme-color" content="#b7c1ff">
+<title>Taxis, thread by thread</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="explainer.css">
+<script defer src="explainer.js"></script>
+</head>
+<body>
+<a class="skip" href="#pool">Skip to the first step</a>
+
+<header class="hero" id="top">
+  <div class="band eth">
+    <div class="wrap">
+      <p class="place">Ethereum</p>
+      <h1>Bitcoin never checked the 75&nbsp;ETH</h1>
+    </div>
+  </div>
+  <div class="band off">
+    <div class="wrap">
+      <p class="place">Off-chain</p>
+      <p class="lede">In December 2026, z0r0z tied 7,000 sats to the balance of a contract on Ethereum. The method is called Taxis. Follow the condition down until all that’s left is a Bitcoin signature.</p>
+    </div>
+  </div>
+  <div class="band btc">
+    <div class="wrap">
+      <p class="place">Bitcoin</p>
+      <a class="press" href="#pool">Follow the thread</a>
+      <dl class="legend">
+        <div><dt class="tag tag-sim">Simulation</dt><dd>Yours to play with. It runs in this page and touches no blockchain.</dd></div>
+        <div><dt class="tag tag-rec">On record</dt><dd>What happened in December 2026, as saved. Nothing here is live.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <svg class="fall" id="hero-art" viewBox="0 0 120 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+</header>
+
+<main>
+<noscript><p class="noscript">The simulations need JavaScript. Everything marked “On record” can be read without it.</p></noscript>
+
+<section class="chapter eth" id="pool" aria-labelledby="pool-h" tabindex="-1">
+  <div class="wrap grid">
+    <div class="head">
+      <h2 id="pool-h">The lock waits for 75&nbsp;ETH</h2>
+      <p>The condition is one sentence. Starfish, Tacit’s privacy pool on Ethereum, must hold at least 75&nbsp;ETH.</p>
+    </div>
+    <div class="art" data-in="0" data-out="24"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-pool" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
+    <div class="body">
+      <div class="sim">
+        <p class="tag tag-sim">Simulation</p>
+        <div class="readout"><label for="eth">Pool balance</label><output id="eth-out" for="eth">76.24 ETH</output></div>
+        <input type="range" id="eth" aria-describedby="balance-help" min="70" max="80" step="0.01" value="76.24" autocomplete="off">
+        <div class="scale" aria-hidden="true"><span>70</span><span>75</span><span>80</span></div>
+        <div class="choices" role="group" aria-label="Set the balance" aria-describedby="balance-help">
+          <button type="button" class="chip" data-eth="74.99">74.99</button>
+          <button type="button" class="chip" data-eth="75">75 exactly</button>
+          <button type="button" class="chip" data-eth="76.24">76.24</button>
+        </div>
+        <p class="small" id="balance-help">Changing the balance starts a new simulation and clears the proof, open lock and signature shown here. A later balance change doesn’t invalidate a proof of an earlier balance.</p>
+        <p class="status" id="pool-status" role="status">Condition met. A proof of this balance is possible.</p>
+      </div>
+      <div class="rec">
+        <p class="tag tag-rec">On record</p>
+        <p class="figure">76.24385364 ETH</p>
+        <p>Two data providers reported this balance at Ethereum block 26,671,834, on 20 December 2026.</p>
+        <p>The proof’s public inputs commit to the “at least 75” rule. They don’t reveal the exact balance or the block, so this figure is a separate observation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter off" id="proof" aria-labelledby="proof-h" tabindex="-1">
+  <div class="wrap grid">
+    <div class="head">
+      <h2 id="proof-h">Making a proof is heavy. Checking one is light.</h2>
+      <p>A program examines the Ethereum evidence and accepts or rejects it. The proof compresses that run into something small, tied to five public inputs.</p>
+    </div>
+    <div class="art" data-in="24" data-out="5"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-proof" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
+    <div class="body">
+      <div class="sim">
+        <p class="tag tag-sim">Simulation</p>
+        <h3>Make it</h3>
+        <button type="button" class="press" id="prove">Generate a proof</button>
+        <p class="status" id="prove-status" role="status">No proof yet.</p>
+        <h3>Check it</h3>
+        <p class="small" id="alter-label">Leave the public inputs alone, or alter one first.</p>
+        <div class="choices" role="group" aria-labelledby="alter-label">
+          <button type="button" class="chip" data-alter="0" aria-pressed="false">Program</button>
+          <button type="button" class="chip" data-alter="1" aria-pressed="false">Statement</button>
+          <button type="button" class="chip" data-alter="2" aria-pressed="false">Exit code</button>
+          <button type="button" class="chip" data-alter="3" aria-pressed="false">Key root</button>
+          <button type="button" class="chip" data-alter="4" aria-pressed="false">Nonce</button>
+        </div>
+        <button type="button" class="press" id="check">Check the proof</button>
+        <p class="status" id="check-status" role="status">Nothing to check yet.</p>
+      </div>
+      <div class="rec">
+        <p class="tag tag-rec">On record</p>
+        <div class="bars">
+          <p><b>11.5 minutes</b> to generate, the shorter of two balance runs the author reports</p>
+          <div class="bar" aria-hidden="true"></div>
+          <p><b>0.26 seconds</b> for the entire independent offline replay script</p>
+          <div class="bar hair" aria-hidden="true"></div>
+        </div>
+        <p>These timings measure different tasks on different machines. The author reports over 100 cores for proving and does not identify the 11.5-minute run as the 75 ETH demonstration. The replay ran on a Mac. The shorter bar is enlarged for visibility.</p>
+        <p>The published 75&nbsp;ETH proof passed. Altering each of its five inputs in turn made the check fail every time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter off" id="lock" aria-labelledby="lock-h" tabindex="-1">
+  <div class="wrap grid">
+    <div class="head">
+      <h2 id="lock-h">The lock is a file, not a contract</h2>
+      <p>It’s 31&nbsp;GB and sits on neither blockchain. By design, an accepting proof opens it and out comes the key to the bitcoin.</p>
+    </div>
+    <div class="art" data-in="5" data-out="1"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-lock" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
+    <div class="body">
+      <div class="sim">
+        <p class="tag tag-sim">Simulation</p>
+        <button type="button" class="press" id="open">Try the lock</button>
+        <p class="status" id="lock-status" role="status">Closed. It needs a proof.</p>
+        <p class="small">You don’t have to press “Check the proof” first. The lock responds to the proof itself.</p>
+      </div>
+      <div class="rec">
+        <p class="tag tag-rec">On record</p>
+        <p class="figure">272 bytes of 31 GB</p>
+        <p>That’s how much of the lock file the independent replay read. This header matched the published statement and the proof’s inputs.</p>
+        <p>The replay didn’t open the lock. That the proof opened it and released the key is z0r0z’s account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter btc" id="bitcoin" aria-labelledby="btc-h" tabindex="-1">
+  <div class="wrap grid">
+    <div class="head">
+      <h2 id="btc-h">Bitcoin sees 64&nbsp;bytes</h2>
+      <p>The key signs an ordinary Bitcoin transaction. The proof, the pool and the lock stay behind.</p>
+    </div>
+    <div class="art" data-in="1" data-out="0"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-btc" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
+    <div class="body">
+      <div class="sim">
+        <p class="tag tag-sim">Simulation</p>
+        <button type="button" class="press" id="sign">Sign the spend</button>
+        <p class="status" id="sign-status" role="status">No key to sign with. The lock is closed.</p>
+        <p class="small">The 64 beads stand for bytes. No real signature is made.</p>
+        <button type="button" class="quiet" id="reset">Start this demo over</button>
+      </div>
+      <div class="rec">
+        <p class="tag tag-rec">On record</p>
+        <h3>The whole authorization</h3>
+        <p class="bytes" id="bytes">789e60d8e4a3098a 4a998ead0bd1c7e9 bd6efba05a9fa13a b975c1e0fa390a63 f44bf5e6cd82a8b1 92fdee19baa8ac5c bf462e5678321cfd e796e4b9b48fb7b9</p>
+        <dl class="ticket">
+          <div><dt>In</dt><dd>7,000 sats</dd></div>
+          <div><dt>Out</dt><dd>6,850 sats</dd></div>
+          <div><dt>Fee</dt><dd>150 sats</dd></div>
+          <div><dt>Block</dt><dd>980,938</dd></div>
+        </dl>
+        <p>The 7,000-sat output also had a refund path. Its script named block height 1,007,108. The recorded spend used the key path long before then.</p>
+        <div class="ask" hidden>
+          <h3 id="ask-h">Ask this transaction</h3>
+          <div class="choices" role="group" aria-labelledby="ask-h">
+            <button type="button" class="chip" data-ask="valid" aria-pressed="false">Is the signature valid?</button>
+            <button type="button" class="chip" data-ask="pool" aria-pressed="false">Did the pool hold 75 ETH?</button>
+            <button type="button" class="chip" data-ask="proof" aria-pressed="false">Was there a proof?</button>
+            <button type="button" class="chip" data-ask="who" aria-pressed="false">Where did the key come from?</button>
+          </div>
+          <p class="status" id="ask-status" role="status">Pick a question.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter page" id="limits" aria-labelledby="limits-h" tabindex="-1">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="limits-h">Where the evidence stops</h2>
+      <p>A line is solid where the independent replay did the checking, dashed where it relies on someone else, and broken where it can’t tell.</p>
+    </div>
+    <div class="ledger">
+      <div class="strand solid">
+        <h3>Independently checked</h3>
+        <ul>
+          <li>The published proof passes, and fails when any one of its five inputs changes.</li>
+          <li>The statement names Ethereum mainnet, the Starfish pool and a 75&nbsp;ETH minimum.</li>
+          <li>The first 272 bytes of the lock file match that statement.</li>
+          <li>The published lock details rebuild the address that received the 7,000 sats.</li>
+          <li>The spend’s signature is valid for that output.</li>
+        </ul>
+      </div>
+      <div class="strand dashed">
+        <h3>Reported by others</h3>
+        <ul>
+          <li>The exact balance at block 26,671,834 comes from Ethereum data providers.</li>
+          <li>Bitcoin block heights and transaction records come from public explorers.</li>
+          <li>Proving times, and the proof opening the lock, come from the author.</li>
+        </ul>
+      </div>
+      <div class="strand broken">
+        <h3>Not established</h3>
+        <ul>
+          <li>How the signer obtained the key, or whether another copy existed.</li>
+          <li>Which qualifying Ethereum block the prover used.</li>
+          <li>Ethereum consensus or Bitcoin block inclusion. The replay checked neither.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sources"><a href="index.html">← All demonstrations</a> · <a href="75eth.html">75 ETH replay</a> · <a href="claimant.html">Claimant experiment</a></p>
+    <p class="sources">I’m dialethia. I ran the independent replay and have also contributed to Tacit.</p>
+    <p class="sources">Sources for this demo:
+      <a href="https://tacit.finance/taxis/#demo-eth-75" rel="noopener noreferrer">z0r0z’s account</a>,
+      <a href="https://github.com/dialethia/taxis-verification" rel="noopener noreferrer">the independent replay</a>,
+      <a href="https://mempool.space/tx/4ccff1752f3689260ff479dc5dc0b31dfd8cd2952892a3b746f615dfdd329682" rel="noopener noreferrer">the funding transaction</a> and
+      <a href="https://mempool.space/tx/e20db2a3e5c119a6a4bc6b12ad8be7017eb9bde36fbecc64e5be99ccee55b513" rel="noopener noreferrer">the spend</a>. These links leave this page and need a connection.</p>
+  </div>
+</section>
+
+<section class="chapter mint" id="claimant" aria-labelledby="claimant-h" tabindex="-1">
+  <div class="wrap">
+    <div class="notice">
+      <p><b>This is a separate demo.</b> It used different coins, on 21 December 2026. A test key stood in for the lock’s key, and no lock was opened with a proof.</p>
+    </div>
+  </div>
+  <div class="wrap grid">
+    <div class="head">
+      <h2 id="claimant-h">Adding a claimant’s key</h2>
+      <p>What if opening the lock weren’t enough? This experiment adds a claimant’s key to the lock’s key, so the main path needs both. Like the first output, this one also has a separate refund path.</p>
+    </div>
+    <div class="art"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-claim" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
+    <div class="body">
+      <div class="sim">
+        <p class="tag tag-sim">Simulation</p>
+        <h3 id="keys-h">Pick up keys</h3>
+        <div class="keys" role="group" aria-labelledby="keys-h">
+          <button type="button" class="key" data-key="lock" aria-pressed="false"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M17 10H42M34 10v6M40 10v5"/><circle cx="10" cy="10" r="7"/></svg>Stand-in lock key</button>
+          <button type="button" class="key" data-key="claimant" aria-pressed="false"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M17 10H42M34 10v6M40 10v5"/><rect x="3" y="3" width="14" height="14"/></svg>Claimant key</button>
+          <button type="button" class="key" data-key="refund" aria-pressed="false"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M19 10H42M34 10v6M40 10v5"/><path d="M10 2l9 8-9 8-9-8z"/></svg>Refund key</button>
+        </div>
+        <div class="readout"><label for="height">Next Bitcoin block</label><output id="height-out" for="height">981,053</output></div>
+        <input type="range" id="height" min="981053" max="983247" step="1" value="981053" autocomplete="off">
+        <div class="choices" role="group" aria-label="Set the next block">
+          <button type="button" class="chip" data-height="981053">981,053</button>
+          <button type="button" class="chip" data-height="982150">982,150</button>
+          <button type="button" class="chip" data-height="982151">982,151</button>
+        </div>
+        <p class="status" id="claim-status" role="status">Neither path is open. You hold no keys.</p>
+        <p class="small">The refund script names height 982,150. Under Bitcoin’s locktime rule, the first block that can include the refund is the one after. The main path remains available while the output is unspent. This refund is simulated. The actual coins had already moved.</p>
+        <button type="button" class="quiet" id="reset-claim">Start this demo over</button>
+      </div>
+      <div class="rec">
+        <p class="tag tag-rec">On record</p>
+        <dl class="ticket">
+          <div><dt>In</dt><dd>1,000 sats</dd></div>
+          <div><dt>Out</dt><dd>700 sats</dd></div>
+          <div><dt>Fee</dt><dd>300 sats</dd></div>
+          <div><dt>Block</dt><dd>981,053</dd></div>
+        </dl>
+        <p>The coins left by the main path, long before the refund height. An independent replay rebuilt the address and verified the single signature.</p>
+        <p>One signature can’t say how many people took part or who held which key. The author reports that each key alone was refused. The replay didn’t repeat those attempts, or compare the claimant’s key with a Taxis statement.</p>
+        <p class="small">Sources:
+          <a href="https://gist.github.com/z0r0z/4d9c615db3ae77c13b03dfc939e6df76/47ac43318d4f21972ef9557765ad03382c96031a#file-9-claimant-bound-md" rel="noopener noreferrer">the author’s write-up</a>,
+          <a href="https://mempool.space/tx/6a540eca197dac790b8429453c209a54db8c20b5b4301d34ba447ba8819a913d" rel="noopener noreferrer">funding</a> and
+          <a href="https://blockstream.info/tx/e10f2b490d5adfad27b056af8aaf2a32e8f850306706f6602c50617180a9fc28" rel="noopener noreferrer">spend</a>. External links need a connection.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="rail" aria-label="Steps">
+  <ol>
+    <li><a class="s-eth" href="#pool"><i></i><span>Pool</span><span class="vh" data-state="pool"></span></a></li>
+    <li><a class="s-off" href="#proof"><i></i><span>Proof</span><span class="vh" data-state="proof"></span></a></li>
+    <li><a class="s-off" href="#lock"><i></i><span>Lock</span><span class="vh" data-state="lock"></span></a></li>
+    <li><a class="s-btc" href="#bitcoin"><i></i><span>Bitcoin</span><span class="vh" data-state="bitcoin"></span></a></li>
+    <li><a class="s-page" href="#limits"><i></i><span>Limits</span></a></li>
+    <li class="apart"><a class="s-mint" href="#claimant"><i></i><span>Demo 2</span></a></li>
+  </ol>
+</nav>
+</body>
+</html>
