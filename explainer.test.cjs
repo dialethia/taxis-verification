@@ -27,13 +27,20 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     const watch=new MutationObserver(()=>{});
     for(const id of ['#eth-out','#height-out'])watch.observe(q(id),{childList:true,subtree:true,characterData:true});
     click('#prove');
+    check(q('#challenge').hidden,'hide changes until first pass');
+    click('[data-alter="1"]');click('#open');
+    check(q('#to-bitcoin').hidden,'no skipping the first check');
+    click('#check');
+    check(!q('#challenge').hidden && !q('#to-lock').hidden && text('#check-status').startsWith('Pass'),'original first');
+    click('#open');click('#sign');
+    check(!q('#to-bitcoin').hidden && text('#sign-status').startsWith('Signed'),'straight through');
     for(let i=0;i<5;i++){
      const sel='[data-alter="'+i+'"]';
-     click(sel);click('#check');click('#open');
-     check(text('#check-status').startsWith('Fail') && text('#lock-status').includes('closed'),'changed input '+i);
+     click(sel);click('#recheck');click('#open');
+     check(text('#retry-status').startsWith('Fail') && q('#to-lock').hidden && text('#lock-status').includes('closed'),'changed input '+i);
      click(sel);
     }
-    click('#check');click('#open');click('#sign');
+    click('#recheck');click('#open');click('#sign');
     check(text('#check-status').startsWith('Pass') && text('#sign-status').startsWith('Signed'),'valid');
     click('[data-eth="75"]');click('[data-key="lock"]');
     check(text('#sign-status').startsWith('Signed') && !watch.takeRecords().length,'unchanged outputs');
@@ -60,7 +67,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     }
     check(text('#sign-status').startsWith('Signed'),'demos leaked state');
     click('[data-eth="76.24"]');
-    check(text('#pool-status').startsWith('New simulation') && text('#prove-status').startsWith('No proof') &&
+    check(q('#challenge').hidden && text('#pool-status').startsWith('New simulation') && text('#prove-status').startsWith('No proof') &&
       text('#lock-status').startsWith('Closed') && text('#sign-status').startsWith('No key'),'new balance');
     click('#prove');click('#reset');
     check(text('#prove-status').startsWith('No proof'),'explicit reset at default');

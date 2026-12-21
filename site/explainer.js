@@ -72,7 +72,7 @@ const tails = id => $$(`#${id} .tail`);
 const ghost = (nodes, on) => nodes.forEach(n => $$('path', n).forEach(p => p.classList.toggle('ghost', on)));
 
 /* ---------- demo 1 state ---------- */
-const start = () => ({eth: 76.24, proof: false, busy: false, altered: -1, checked: '', open: false, tried: false, signed: false});
+const start = () => ({eth: 76.24, proof: false, busy: false, altered: -1, checked: '', passed: false, open: false, tried: false, signed: false});
 let s = start();
 let frame = 0;
 const met = () => s.eth >= 75;
@@ -203,25 +203,31 @@ function render(progress) {
   eth.setAttribute('aria-valuetext', `${s.eth.toFixed(2)} ETH, condition ${ok ? 'met' : 'not met'}`);
   say($('#eth-out'), s.eth.toFixed(2) + ' ETH');
   const restart = s.restarted && !s.proof && !s.busy ? 'New simulation. ' : '';
-  say($('#pool-status'), restart + (ok ? 'Condition met. A proof of this balance is possible.' : 'Below 75. No accepting proof can be made for this balance.'));
+  $('#to-proof').hidden = !ok;
+  say($('#pool-status'), restart + (ok ? 'Target reached. Now show how you know.' : 'Below target. Choose 75 ETH or more to continue.'));
 
   $('#prove').setAttribute('aria-disabled', String(!ok || s.busy || s.proof));
-  say($('#prove-status'), s.busy ? 'Working through the evidence…' : s.proof ? 'Simulated proof ready. Check it against five public inputs.' : ok ? 'No proof yet.' : 'The pool is below 75 ETH, so there’s nothing to prove.');
+  say($('#prove-status'), s.busy ? 'Working through the evidence…' : s.passed ? 'Proof generated.' : s.proof ? 'Proof ready. Now check it against the original values.' : ok ? 'No proof yet. Generate one above.' : 'The pool is below 75 ETH, so there’s nothing to prove.');
   $$('[data-alter]').forEach((b, i) => press(b, s.altered === i));
-  $('#check').setAttribute('aria-disabled', String(!s.proof));
-  say($('#check-status'), !s.proof ? 'Nothing to check yet.'
-    : s.checked === 'pass' ? 'Pass. All five inputs belong to this proof.'
-    : s.checked === 'fail' ? `Fail. The proof doesn’t match the altered ${name}.`
-    : s.altered >= 0 ? `You altered the ${name}. Now check the proof.` : 'Ready to check.');
+  $('#check').setAttribute('aria-disabled', String(!s.proof || s.passed));
+  $('#challenge').hidden = !s.passed;
+  $('#to-lock').hidden = s.checked !== 'pass';
+  $('#to-bitcoin').hidden = !s.open;
+  say($('#check-status'), s.passed ? 'Pass. The proof matches the five original values.'
+    : s.proof ? 'Ready to check.' : 'Generate a proof first.');
+  say($('#retry-status'), s.checked === 'fail' ? `Fail. The proof doesn’t match the changed ${name}. Select it again to restore it, then recheck.`
+    : s.altered >= 0 ? `You changed the ${name}. Check again to see what happens.`
+    : s.checked === 'pass' ? (s.rechecked ? 'Pass. The original values match again.' : '') : 'Original values restored. Check again to continue.');
 
-  $('#open').setAttribute('aria-disabled', String(s.open));
-  say($('#lock-status'), s.open ? 'Open. The slots line up and the key comes out.'
+  $('#open').setAttribute('aria-disabled', String(s.open || !s.checked));
+  say($('#lock-status'), s.open ? 'Open. You have the simulated key to spend the 7,000 sats.'
     : !s.proof ? (s.tried ? 'It stays closed. Go back a step and generate a proof.' : 'Closed. It needs a proof.')
+    : !s.passed ? 'Closed. Check the original proof in step 2 first.'
     : s.altered >= 0 ? (s.tried ? `It stays closed. Restore the ${name} in the proof step.` : 'Closed. One of the inputs has been altered.')
-    : 'Closed. Your proof is ready to try.');
+    : s.checked !== 'pass' ? 'Closed. Recheck the original values in step 2.' : 'Closed. Try your verified proof.');
 
   $('#sign').setAttribute('aria-disabled', String(!s.open || s.signed));
-  say($('#sign-status'), s.signed ? 'Signed. Sixty-four beads, and none of them mention Ethereum.' : s.open ? 'The key is out. Bitcoin will only see what it signs.' : 'No key to sign with. The lock is closed.');
+  say($('#sign-status'), s.signed ? 'Signed. The payment carries a Bitcoin signature with no Ethereum balance attached.' : s.open ? 'Key ready. Sign the payment to see what Bitcoin receives.' : 'No key to sign with. The lock is closed.');
 
   const done = {pool: ok, proof: s.proof, lock: s.open, bitcoin: s.signed};
   const words = {pool: ['condition not met', 'condition met'], proof: ['no proof yet', 'proof made'], lock: ['closed', 'open'], bitcoin: ['not signed', 'signed']};
@@ -260,19 +266,26 @@ $('#prove').addEventListener('click', () => {
   frame = requestAnimationFrame(step);
 });
 $$('[data-alter]').forEach((b, i) => b.addEventListener('click', () => {
+  if (!s.passed) return;
   s.altered = s.altered === i ? -1 : i;
   s.checked = '';
   s.open = s.signed = s.tried = false;
-  if (s.busy) $$('[data-alter]').forEach((o, k) => press(o, s.altered === k)); // the running animation redraws
-  else render();
+  render();
 }));
 $('#check').addEventListener('click', () => {
-  if (!s.proof) return;
+  if (!s.proof || s.passed) return;
+  s.passed = true;
+  s.checked = 'pass';
+  render();
+});
+$('#recheck').addEventListener('click', () => {
+  if (!s.passed) return;
+  s.rechecked = true;
   s.checked = s.altered < 0 ? 'pass' : 'fail';
   render();
 });
 $('#open').addEventListener('click', () => {
-  if (s.open) return;
+  if (s.open || !s.passed || !s.checked) return;
   s.tried = true;
   s.open = s.proof && s.altered < 0;
   render();
@@ -373,7 +386,7 @@ const watch = new IntersectionObserver(entries => entries.forEach(e => {
   const a = links.find(l => l.hash === '#' + e.target.id);
   if (e.isIntersecting) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
 }), {rootMargin: '-45% 0px -54.9% 0px'});
-$$('.chapter').forEach(x => watch.observe(x));
+links.forEach(link => watch.observe($(link.hash)));
 
 addEventListener('pageshow', () => { render(s.busy ? 0 : undefined); renderClaim(); });
 render();

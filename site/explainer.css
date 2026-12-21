@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .band{background:var(--bg);color:var(--fg)}
 .band .wrap{padding-block:26px 34px;padding-right:76px}
 .band.eth .wrap{padding-top:22px}
-.band.btc .wrap{padding-right:0}
+.band.btc .lede{padding-right:58px}
 .place{font-weight:700;font-size:15px;margin-bottom:18px}
 .off .place{margin-bottom:8px}
 .lede{font-size:clamp(18px,4.8vw,25px);line-height:1.38;max-width:31em}
@@ -174,7 +174,7 @@ input[type=range]::-moz-range-thumb{width:34px;height:46px;border-radius:12px;bo
   body{font-size:18px}
   h1{font-size:min(7.6vw,100px)}
   .band .wrap{padding-right:36%;padding-block:30px 34px}
-  .band.btc .wrap{padding-right:36%}
+  .band.btc .lede{padding-right:0}
   .fall{right:auto;left:calc(50% + min(50vw - 20px,590px)*.58 - 75px);width:150px}
   .chapter{padding-block:0}
   .chapter.page{padding-block:110px 120px}
@@ -204,3 +204,10 @@ input[type=range]::-moz-range-thumb{width:34px;height:46px;border-radius:12px;bo
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.press,.chip[aria-pressed=true],.key[aria-pressed=true]{outline:2px solid Highlight}.rail .done i{background:Highlight;forced-color-adjust:none}}
+
+.hero h1{font-size:clamp(38px,10vw,94px)}
+.band.btc .lede{margin-bottom:24px}
+.head .place{margin-bottom:12px}
+#challenge:not([hidden]){display:grid;gap:14px;border-top:2px dashed currentColor;padding-top:18px}
+#retry-status:empty{display:none}
+.sim a[hidden]{display:none}
