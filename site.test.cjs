@@ -19,13 +19,20 @@ async function main() {
     }));
     const ids = {};
     const links = [];
-    for (const slug of ['index','75eth','tripwire','vending','payments','verify']) {
+    for (const slug of ['index','75eth','tripwire','vending','claimant','payments','verify']) {
       const url = pathToFileURL(join(__dirname, 'site', slug + '.html')).href;
       await p.goto(url);
       await p.evaluate(() => document.fonts.ready);
       ids[url] = await p.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
       links.push(...await p.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href)));
       assert.equal(await p.locator('h1').count(),1);
+      if (slug === 'claimant') {
+        const result = require('./claimant.cjs').replay();
+        const body = await p.locator('main').textContent();
+        for (const value of [result.address,result.digest,result.funding,result.spending,'Experimental','no Taxis proof']) {
+          assert.ok(body.includes(value),value);
+        }
+      }
       if (slug === 'payments') {
         for (const part of ['digest','shared','all']) {
           await p.click(`[data-part="${part}"]`);

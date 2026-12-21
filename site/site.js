@@ -63,7 +63,16 @@ function draw(canvas) {
   c.setLineDash([2,5]);
   line([[-140,0],[140,0]],dim);
   c.setLineDash([]);
-  if (mode === '75eth') {
+  if (mode === 'claimant') {
+    for (const side of [-1,1]) {
+      for (let i=0;i<25;i++) {
+        const spread = (i-12)*1.65;
+        plot(120,t=>[222*t-111,side*44*(1+cos(PI*t))/2+spread*sin(tau*t)],side<0?'#a3bde899':'#ff9a32bb',.9);
+      }
+      dot(-111,side*44,4);
+    }
+    dot(111,0,5);
+  } else if (mode === '75eth') {
     for (let i=0;i<=18;i++) {
       const t=i/18, x = 35*cos(t*PI), y = 13*sin(t*PI);
       line([[0,-57],[x,4-y],[0,22],[x,4+y],[0,-57]],i%6?'#eb8a2a99':gold,.85);

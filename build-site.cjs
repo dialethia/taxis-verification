@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const run = (...args) => execFileSync(process.execPath, args, {cwd: __dirname, encoding: 'utf8'});
 const read = name => JSON.parse(readFileSync(path.join(__dirname, 'data', name)));
-const revision = '07dfb3eaf49a339cf6528fc7c4a0b2f79aec7882';
+const revision = 'a95963486c94a6ada314ec2ecf1be9cc121451fa';
 const repo = 'https://github.com/dialethia/taxis-verification';
 const source = repo + '/blob/' + revision + '/';
 const proofFiles = 'https://gist.github.com/z0r0z/4d9c615db3ae77c13b03dfc939e6df76/';
@@ -84,6 +84,7 @@ assert.match(early.script,/^[a-f0-9]{44}$/);
 const nav = [['index','Overview'],['payments','Payment checker'],['verify','Verify yourself']];
 const mark = `<svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true">${Array.from({length:7},(_,i)=>`<path d="M1 ${16+i/2} C10 ${-23+6*i}, 28 ${58-6*i}, 37 ${18-i/2}" fill="none" stroke="currentColor" stroke-width="1.6"/>`).join('')}</svg>`;
 const github = `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg>`;
+const bound = require('./claimant.cjs').replay();
 const pages = new Map();
 function page(id,title,body) {
   pages.set(id, `<!doctype html>
@@ -99,7 +100,7 @@ function page(id,title,body) {
 <main id="main">${body}</main>
 <footer class="wrap"><span>Independent research by ${out('https://github.com/dialethia','dialethia')}</span>
 <span>Based on ${out('https://tacit.finance/taxis/','Tacit Taxis')} by z0r0z</span>
-${out(repo+'/tree/'+revision,'Replay 07dfb3e')}</footer></body></html>
+${out(repo+'/tree/'+revision,'Replay '+revision.slice(0,7))}</footer></body></html>
 `);
 }
 
@@ -108,7 +109,7 @@ const badge = (label = 'Replay verified') => `<span class="badge"><span aria-hid
 page('index','Overview',`<div class="hero"><div class="wrap lead">
 <div class="copy"><div class="eyebrow"><i></i> Independent verification</div>
 <h1>Bitcoin locks,<br><em>proof by proof.</em></h1>
-<p>Taxis ties a Bitcoin payout to a condition. Follow the evidence behind three mainnet demonstrations.</p>
+<p>Taxis ties a Bitcoin payout to a condition. Follow the evidence behind three mainnet demonstrations and a Bitcoin key experiment.</p>
 <div class="actions"><a class="button" href="#demos">Explore demos <span>↓</span></a>
 <a class="plain" href="verify.html">Verify yourself <span>→</span></a></div></div>
 <div class="field">${drawing('wave')}</div>
@@ -120,6 +121,9 @@ page('index','Overview',`<div class="hero"><div class="wrap lead">
 <div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
 <div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
 <p class="small">The original demonstrations opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
+<a class="banner experiment" href="claimant.html"><div><span class="eyebrow">Experimental · Bitcoin</span>
+<h2>Two keys, <em>one output.</em></h2><p>How do a test lock key and a claimant’s key produce the address that received ${num(bound.locked)} sats?</p></div>
+<span class="button">Explore the experiment →</span></a>
 <a class="banner" href="payments.html"><div><span class="eyebrow">Payment checker</span>
 <h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
 <span class="button">Compare payments →</span></a></section>`);
@@ -171,6 +175,26 @@ page('payments','Payment checker',`<div class="wrap inner">
 <details><summary>How the comparison works</summary><p>Both transactions were checked against the same minimum amount, payment script, confirmation count and tag rules. For each transaction the replay checked two explorers’ Merkle paths against linked Bitcoin block headers. The published Vending proof and separate redemption signature also verified. The original lock header was unavailable.</p>${code('Expected digest',result.statementDigest)}</details>
 <div class="actions"><a class="button" href="verify.html#payments">Run the checker →</a><a class="plain" href="vending.html">Vending demo →</a></div></div></div>`);
 
+page('claimant','Claimant-bound output',`<div class="wrap inner">
+${back}<div class="cover panel"><div><div class="eyebrow">Experimental · Bitcoin · 21 Dec 2026</div>
+<h1>Two keys,<br><em>one output.</em></h1>
+<p>A test key stood in for the lock key. The experiment used no Taxis proof.</p>
+${badge('Address and signature verified')}</div>${drawing('claimant')}</div>
+<div class="split"><section><h2>Follow the sats</h2><ol class="trail">
+<li><h3>Combine two public keys</h3><p>The lock point and the claimant’s public key combine to form one internal key. A separate refund script also contributes to the final Bitcoin address.</p></li>
+<li><h3>${num(bound.locked)} sats locked</h3><p>Output 0 paid the exact Taproot address reconstructed from the published data.</p>
+${code('Funded address',bound.address)}${out('https://mempool.space/tx/'+bound.funding,'Funding transaction')}</li>
+<li><h3>${num(bound.paid)} sats paid out</h3><p>One Bitcoin input spent the output with a single Schnorr signature. The difference of ${num(bound.locked-bound.paid)} sats paid the fee.</p>
+${out('https://blockstream.info/tx/'+bound.spending,'Spend transaction')}</li></ol></section>
+<aside><h2>What was checked</h2>
+<details open><summary>Address reconstruction</summary><p>The checker rebuilt the refund script for block ${num(bound.refundHeight)}, derived the output key and compared the result with the funded script.</p>
+${code('Internal key',bound.internal)}${code('Output key',bound.output)}</details>
+<details><summary>Spend signature</summary><p>The signature verified against the output key and the transaction message. Changing the signature, input amount or verification key made the check fail.</p>
+${code('Signature digest',bound.digest)}${code('Funding transaction',bound.funding)}${code('Spend transaction',bound.spending)}</details>
+<h3>What remains unknown</h3><p>The signature alone cannot tell us who held each key. The author reports that single-key attempts failed. Those refusals are outside this replay. The refund script offers a separate spending path.</p>
+<p>${out(proofFiles+'47ac43318d4f21972ef9557765ad03382c96031a#file-9-claimant-bound-md','Original experiment')} · ${out(source+'CLAIMANT.md','Replay notes')}</p>
+<a class="button" href="verify.html#claimant">Reproduce this result →</a></aside></div></div>`);
+
 page('verify','Verify yourself',`<div class="wrap inner reading"><div class="eyebrow"><i></i> Reproduction guide</div>
 <h1>Verify <em>yourself.</em></h1>
 <p class="intro">Run the checks that produced this snapshot. You’ll need Git, Node.js 20 or newer, npm and curl. No wallet or funds are needed.</p>
@@ -189,6 +213,11 @@ ${code('Fetch online',[
 ${code('Check offline',i===3?'node payments.cjs\nnode --test payments.test.cjs\nnode report.cjs':'node verify.cjs '+d.flag)}
 <p>${['Look for the proof, header, Taproot address and Bitcoin signature checks to pass. The exact Ethereum balance was observed separately.','Check the trigger at 980,835, second confirmation at 980,836 and redemption at 980,841.','Expect the unavailable-header notice, payment at 980,823 and redemption at 980,826.','Expect TAG_LENGTH for the first payment and MATCH for the second. Open the printed HTML path for the comparison.'][i]}</p>
 <a class="plain" href="${d.id}.html">View result →</a> · ${out(source+d.file,'Technical notes')}</section>`).join('')}
+<section id="claimant"><h2>Claimant-bound output</h2>
+<p>This experiment uses two raw Bitcoin transactions and public keys bundled with the checker. After setup you can skip all fetch commands.</p>
+${code('Check offline','node claimant.cjs\nnode --test claimant.test.cjs')}
+<p>Compare the printed address and signature digest with the experiment. All seven tests should pass.</p>
+<a class="plain" href="claimant.html">View experiment →</a> · ${out(source+'CLAIMANT.md','Technical notes')}</section>
 <section><h2>Where the checks stop</h2><p>The replay uses the published program identifiers and verifier key. It does not generate proofs, open full locks, validate full chains or prove the signing key could only have come from the proof. These pages are historical snapshots. They do not run the verifier in your browser.</p></section></div>`);
 
 for (const [id,html] of pages) writeFileSync(path.join(__dirname,'site',id+'.html'),html);
