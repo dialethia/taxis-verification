@@ -67,6 +67,18 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .rec .tag{background:var(--pale);color:var(--ink);margin-bottom:4px}
 .off .rec{background:#2b2446}
 .figure{font-size:clamp(29px,8.4vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1}
+/* Only decided outcomes get an accent. Keep instructions neutral. */
+[data-result="pass"]{color:#075138}
+[data-result="fail"]{color:#801331}
+.off [data-result="pass"]{color:#81e8b1}
+.off [data-result="fail"]{color:#ff94a5}
+.status[data-result="pass"],.status[data-result="fail"]{display:flex;align-items:flex-start;gap:10px}
+.status[data-result="pass"]::before,.status[data-result="fail"]::before{
+  content:"✓" / "";flex:none;display:grid;place-items:center;width:1.25em;height:1.25em;
+  border:2px solid;border-radius:50%;line-height:1;font-weight:800
+}
+.status[data-result="fail"]::before{content:"×" / ""}
+.art .gauge text{font-size:20px;font-weight:800}
 .status{font-weight:700;line-height:1.35;min-height:2.7em}
 
 .press{display:inline-block;justify-self:start;border:0;border-radius:16px;background:var(--fg);color:var(--inv);font-weight:700;font-size:18px;line-height:1.2;text-decoration:none;padding:17px 24px 18px;--edge:color-mix(in srgb,var(--fg) 45%,var(--bg));box-shadow:0 6px 0 var(--edge);transform:translateY(0);transition:transform .09s,box-shadow .09s;margin-bottom:6px}

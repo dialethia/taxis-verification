@@ -113,9 +113,9 @@ const proof = (() => {
   const strands = Array.from({length: N}, () => el(svg, 'path', {class: 'l'}));
   const outs = Array.from({length: 5}, () => el(svg, 'path', {class: 'heavy'}));
   const gauge = el(svg, 'g', {class: 'gauge'});
-  const plate = el(gauge, 'path', {class: 'fill', 'fill-rule': 'evenodd',
+  el(gauge, 'path', {class: 'fill', 'fill-rule': 'evenodd',
     d: 'M92 318H308V362H92Z' + [0, 1, 2, 3, 4].map(i => `M${five(i) * 1 + (i - 2) * 20 - 9} 318h18v44h-18z`).join('')});
-  const verdict = el(gauge, 'text', {x: 326, y: 346});
+  const verdict = el(gauge, 'text', {x: 318, y: 346});
   const xAt = i => five(i) + (i - 2) * 20;
   return t => {
     const has = t > 0;
@@ -139,8 +139,8 @@ const proof = (() => {
       p.style.stroke = bad ? '#ff9838' : '';
     });
     gauge.classList.toggle('in', !!s.checked);
-    plate.style.fillOpacity = s.checked === 'fail' ? '.5' : '.9';
-    verdict.textContent = s.checked === 'fail' ? 'Fail' : 'Pass';
+    gauge.dataset.result = s.checked;
+    verdict.textContent = s.checked === 'fail' ? '× Fail' : s.checked === 'pass' ? '✓ Pass' : '';
     ghost(tails('proof').slice(1), !s.proof);
     ghost(tails('proof').slice(0, 1), !met());
   };
@@ -203,6 +203,7 @@ function render(progress) {
   eth.setAttribute('aria-valuetext', `${s.eth.toFixed(2)} ETH, condition ${ok ? 'met' : 'not met'}`);
   say($('#eth-out'), s.eth.toFixed(2) + ' ETH');
   const restart = s.restarted && !s.proof && !s.busy ? 'New simulation. ' : '';
+  $('#pool-status').dataset.result = ok ? 'pass' : 'fail';
   $('#to-proof').hidden = !ok;
   say($('#pool-status'), restart + (ok ? 'Target reached. Now show how you know.' : 'Below target. Choose 75 ETH or more to continue.'));
 
@@ -213,13 +214,19 @@ function render(progress) {
   $('#challenge').hidden = !s.passed;
   $('#to-lock').hidden = s.checked !== 'pass';
   $('#to-bitcoin').hidden = !s.open;
-  say($('#check-status'), s.passed ? 'Pass. The proof matches the five original values.'
+  // Keep only the latest result highlighted while trying alternative inputs.
+  const original = s.checked === 'pass' && !s.rechecked;
+  $('#check-status').dataset.result = original ? 'pass' : '';
+  $('#retry-status').dataset.result = original ? '' : s.checked;
+  say($('#check-status'), original ? 'Pass. The proof matches the five original values.'
+    : s.passed ? 'The original proof matched all five values.'
     : s.proof ? 'Ready to check.' : 'Generate a proof first.');
   say($('#retry-status'), s.checked === 'fail' ? `Fail. The proof doesn’t match the changed ${name}. Select it again to restore it, then recheck.`
     : s.altered >= 0 ? `You changed the ${name}. Check again to see what happens.`
     : s.checked === 'pass' ? (s.rechecked ? 'Pass. The original values match again.' : '') : 'Original values restored. Check again to continue.');
 
   $('#open').setAttribute('aria-disabled', String(s.open || !s.checked));
+  $('#lock-status').dataset.result = s.open ? 'pass' : s.tried && s.checked === 'fail' ? 'fail' : '';
   say($('#lock-status'), s.open ? 'Open. You have the simulated key to spend the 7,000 sats.'
     : !s.proof ? (s.tried ? 'It stays closed. Go back a step and generate a proof.' : 'Closed. It needs a proof.')
     : !s.passed ? 'Closed. Check the original proof in step 2 first.'
@@ -227,6 +234,7 @@ function render(progress) {
     : s.checked !== 'pass' ? 'Closed. Recheck the original values in step 2.' : 'Closed. Try your verified proof.');
 
   $('#sign').setAttribute('aria-disabled', String(!s.open || s.signed));
+  $('#sign-status').dataset.result = s.signed ? 'pass' : '';
   say($('#sign-status'), s.signed ? 'Signed. The payment carries a Bitcoin signature with no Ethereum balance attached.' : s.open ? 'Key ready. Sign the payment to see what Bitcoin receives.' : 'No key to sign with. The lock is closed.');
 
   const done = {pool: ok, proof: s.proof, lock: s.open, bitcoin: s.signed};

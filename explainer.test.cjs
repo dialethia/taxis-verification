@@ -17,13 +17,19 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     await document.fonts.ready;
     const q=s=>document.querySelector(s), click=s=>q(s).click(), text=s=>q(s).textContent;
     const check=(ok,s)=>{if(!ok)throw Error(s)};
-    click('[data-eth="74.99"]');click('#prove');click('#open');click('#sign');
+    const outcome=(selector,value)=>{
+     const node=q(selector);
+     check(node.dataset.result===value,selector+' result');
+     if(value)check(getComputedStyle(node,'::before').content.includes(value==='pass'?'✓':'×'),selector+' symbol');
+    };
+    click('[data-eth="74.99"]');outcome('#pool-status','fail');click('#prove');click('#open');click('#sign');
     check(text('#sign-status').startsWith('No key'),'below');
     check(text('#bitcoin .rec').includes('1,007,108') && text('#limits').includes('dialethia'),'record context');
     const tags=[...document.querySelectorAll('.drawing .tag')];
     check(tags.length===5 && tags.every(t=>t.textContent==='Simulation' && t.offsetWidth &&
       t.getBoundingClientRect().bottom<=t.nextElementSibling.getBoundingClientRect().top+1),'drawing labels');
     click('[data-eth="75"]');
+    outcome('#pool-status','pass');
     const watch=new MutationObserver(()=>{});
     for(const id of ['#eth-out','#height-out'])watch.observe(q(id),{childList:true,subtree:true,characterData:true});
     click('#prove');
@@ -32,16 +38,25 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     check(q('#to-bitcoin').hidden,'no skipping the first check');
     click('#check');
     check(!q('#challenge').hidden && !q('#to-lock').hidden && text('#check-status').startsWith('Pass'),'original first');
+    outcome('#check-status','pass');
+    const green=getComputedStyle(q('#check-status')).color;
+    check(getComputedStyle(q('.gauge')).color===green,'pass drawing');
     click('#open');click('#sign');
+    outcome('#lock-status','pass');outcome('#sign-status','pass');
     check(!q('#to-bitcoin').hidden && text('#sign-status').startsWith('Signed'),'straight through');
     for(let i=0;i<5;i++){
      const sel='[data-alter="'+i+'"]';
-     click(sel);click('#recheck');click('#open');
+     click(sel);outcome('#check-status','');outcome('#retry-status','');
+     click('#recheck');click('#open');
+     outcome('#retry-status','fail');outcome('#lock-status','fail');
+     const red=getComputedStyle(q('#retry-status')).color;
+     check(red!==green && getComputedStyle(q('.gauge')).color===red,'fail drawing');
      check(text('#retry-status').startsWith('Fail') && q('#to-lock').hidden && text('#lock-status').includes('closed'),'changed input '+i);
      click(sel);
     }
     click('#recheck');click('#open');click('#sign');
-    check(text('#check-status').startsWith('Pass') && text('#sign-status').startsWith('Signed'),'valid');
+    outcome('#retry-status','pass');
+    check(text('#retry-status').startsWith('Pass') && text('#sign-status').startsWith('Signed'),'valid');
     click('[data-eth="75"]');click('[data-key="lock"]');
     check(text('#sign-status').startsWith('Signed') && !watch.takeRecords().length,'unchanged outputs');
     watch.disconnect();
@@ -67,6 +82,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     }
     check(text('#sign-status').startsWith('Signed'),'demos leaked state');
     click('[data-eth="76.24"]');
+    outcome('#check-status','');outcome('#retry-status','');
     check(q('#challenge').hidden && text('#pool-status').startsWith('New simulation') && text('#prove-status').startsWith('No proof') &&
       text('#lock-status').startsWith('Closed') && text('#sign-status').startsWith('No key'),'new balance');
     click('#prove');click('#reset');
