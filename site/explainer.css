@@ -173,7 +173,7 @@ input[type=range]::-moz-range-thumb{width:34px;height:46px;border-radius:12px;bo
   #proof .drawing svg,#claimant .drawing svg{height:284px}
   #proof .sim,#claimant .sim{grid-area:3/1;margin-top:-10px}
   #proof .rec,#claimant .rec{grid-area:4/1}
-  #proof .sim :is(button,input,a),#claimant .sim :is(button,input,a){scroll-margin-top:352px}
+  #proof .sim :is(button,input,a,summary),#claimant .sim :is(button,input,a){scroll-margin-top:352px}
 }
 @media(max-width:350px){.rail a{font-size:12px}.legend div{grid-template-columns:1fr;gap:6px}.legend dt{justify-self:start}}
 
