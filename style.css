@@ -155,3 +155,8 @@ code{display:block;font:inherit;overflow-wrap:anywhere;white-space:pre-wrap;user
 @media(min-width:841px) and (max-width:1050px), (max-width:370px){
  .art .mono,.art .badge{font-size:10px;letter-spacing:0}
 }
+
+.experiment{background:linear-gradient(115deg,#141820,#1c2027)}
+.experiment .eyebrow,.experiment em{color:#a3bde8}
+.experiment .button{background:#a3bde8}
+.trail .code{min-width:0}
