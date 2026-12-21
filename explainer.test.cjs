@@ -1,0 +1,88 @@
+const {chromium}=require(process.env.PLAYWRIGHT || 'playwright-core');
+const assert=require('node:assert/strict');
+const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').href;
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--disable-background-networking']});
+ try{
+  for(const width of [320,390,899,900,1280]){
+   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+   const errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.route('**/*',r=>{
+    if(r.request().url().startsWith(new URL('.',url).href)) return r.continue();
+    errors.push(r.request().url());return r.abort();
+   });
+   await page.goto(url);
+   const result=await page.evaluate(async()=>{
+    await document.fonts.ready;
+    const q=s=>document.querySelector(s), click=s=>q(s).click(), text=s=>q(s).textContent;
+    const check=(ok,s)=>{if(!ok)throw Error(s)};
+    click('[data-eth="74.99"]');click('#prove');click('#open');click('#sign');
+    check(text('#sign-status').startsWith('No key'),'below');
+    check(text('#bitcoin .rec').includes('1,007,108') && text('#limits').includes('dialethia'),'record context');
+    const tags=[...document.querySelectorAll('.drawing .tag')];
+    check(tags.length===5 && tags.every(t=>t.textContent==='Simulation' && t.offsetWidth &&
+      t.getBoundingClientRect().bottom<=t.nextElementSibling.getBoundingClientRect().top+1),'drawing labels');
+    click('[data-eth="75"]');
+    const watch=new MutationObserver(()=>{});
+    for(const id of ['#eth-out','#height-out'])watch.observe(q(id),{childList:true,subtree:true,characterData:true});
+    click('#prove');
+    for(let i=0;i<5;i++){
+     const sel='[data-alter="'+i+'"]';
+     click(sel);click('#check');click('#open');
+     check(text('#check-status').startsWith('Fail') && text('#lock-status').includes('closed'),'changed input '+i);
+     click(sel);
+    }
+    click('#check');click('#open');click('#sign');
+    check(text('#check-status').startsWith('Pass') && text('#sign-status').startsWith('Signed'),'valid');
+    click('[data-eth="75"]');click('[data-key="lock"]');
+    check(text('#sign-status').startsWith('Signed') && !watch.takeRecords().length,'unchanged outputs');
+    watch.disconnect();
+    const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,value,i)=>{
+     const v=value/255;
+     return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    },0);
+    const background=luminance(getComputedStyle(q('#bitcoin .rec')).backgroundColor);
+    for(const button of document.querySelectorAll('[data-ask]')){
+     button.click();
+     const style=getComputedStyle(q('#bytes'));
+     check((luminance(style.color)+.05)/(background+.05)>=4.5,'signature contrast');
+     check(style.opacity==='1' && text('#ask-status').length>20,'signature readability');
+    }
+    for(let mask=0;mask<8;mask++){
+     click('#reset-claim');
+     ['lock','claimant','refund'].forEach((key,i)=>{if(mask&(1<<i))click('[data-key="'+key+'"]')});
+     for(const height of [981053,982150,982151]){
+      click('[data-height="'+height+'"]');
+      const key=(mask&3)===3, refund=(mask&4)&&height>982150;
+      check(text('#claim-status').startsWith(key?(refund?'Both':'The main'):refund?'The refund':'Neither'),mask+' '+height);
+     }
+    }
+    check(text('#sign-status').startsWith('Signed'),'demos leaked state');
+    click('[data-eth="76.24"]');
+    check(text('#pool-status').startsWith('New simulation') && text('#prove-status').startsWith('No proof') &&
+      text('#lock-status').startsWith('Closed') && text('#sign-status').startsWith('No key'),'new balance');
+    click('#prove');click('#reset');
+    check(text('#prove-status').startsWith('No proof'),'explicit reset at default');
+    return document.documentElement.scrollWidth<=innerWidth;
+   });
+   assert.ok(result);
+   if(width===390){
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>document.querySelector('#prove').click());
+    assert.match(await page.textContent('#prove-status'),/Working/);
+    await page.evaluate(()=>{
+     const slider=document.querySelector('#eth');
+     slider.value='75';
+     slider.dispatchEvent(new Event('input'));
+    });
+    // Let the original 2.4 second animation expire.
+    await page.waitForTimeout(2600);
+    assert.match(await page.textContent('#prove-status'),/^No proof/);
+    assert.match(await page.textContent('#eth-out'),/^75.00 ETH$/);
+   }
+   assert.deepEqual(errors,[]);
+   await page.close();console.log(width,'passed');
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -121,6 +121,9 @@ page('index','Overview',`<div class="hero"><div class="wrap lead">
 <div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
 <div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
 <p class="small">The original demonstrations opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
+<a class="banner" href="explainer.html"><div><span class="eyebrow">Interactive guide</span>
+<h2>Taxis, <em>thread by thread.</em></h2><p>Change the Ethereum balance, follow the proof to a Bitcoin spend and see what a second key changes.</p></div>
+<span class="button">Try the simulation →</span></a>
 <a class="banner experiment" href="claimant.html"><div><span class="eyebrow">Experimental · Bitcoin</span>
 <h2>Two keys, <em>one output.</em></h2><p>How do a test lock key and a claimant’s key produce the address that received ${num(bound.locked)} sats?</p></div>
 <span class="button">Explore the experiment →</span></a>

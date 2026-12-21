@@ -1,5 +1,7 @@
 # Checking the Taxis 75 ETH demonstration
 
+[Taxis, thread by thread](https://dialethia.github.io/taxis-verification/explainer.html) · Try the interactive simulation and compare it with the recorded spends.
+
 [Claimant-bound Bitcoin experiment](CLAIMANT.md) · Reconstruct the Taproot address and verify the spend offline.
 
 [Explore the three Taxis demonstrations](https://dialethia.github.io/taxis-verification/) · [Compare two 600-sat payments](https://dialethia.github.io/taxis-verification/payments.html)
