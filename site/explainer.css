@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .off .rec{background:#2b2446}
 .figure{font-size:clamp(29px,8.4vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1}
 /* Only decided outcomes get an accent. Keep instructions neutral. */
-[data-result="pass"]{color:#075138}
+[data-result="pass"]{color:#063e2b}
 [data-result="fail"]{color:#801331}
 .off [data-result="pass"]{color:#81e8b1}
 .off [data-result="fail"]{color:#ff94a5}

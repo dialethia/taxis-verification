@@ -17,9 +17,18 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     await document.fonts.ready;
     const q=s=>document.querySelector(s), click=s=>q(s).click(), text=s=>q(s).textContent;
     const check=(ok,s)=>{if(!ok)throw Error(s)};
+    const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,value,i)=>{
+     const v=value/255;
+     return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    },0);
     const outcome=(selector,value)=>{
      const node=q(selector);
      check(node.dataset.result===value,selector+' result');
+     if(value){
+      const fg=luminance(getComputedStyle(node).color);
+      const bg=luminance(getComputedStyle(node.closest('.chapter')).backgroundColor);
+      check(Math.max(fg+.05,bg+.05)/Math.min(fg+.05,bg+.05)>=4.5,selector+' contrast');
+     }
      if(value)check(getComputedStyle(node,'::before').content.includes(value==='pass'?'✓':'×'),selector+' symbol');
     };
     click('[data-eth="74.99"]');outcome('#pool-status','fail');click('#prove');click('#open');click('#sign');
@@ -60,10 +69,6 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     click('[data-eth="75"]');click('[data-key="lock"]');
     check(text('#sign-status').startsWith('Signed') && !watch.takeRecords().length,'unchanged outputs');
     watch.disconnect();
-    const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,value,i)=>{
-     const v=value/255;
-     return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
-    },0);
     const background=luminance(getComputedStyle(q('#bitcoin .rec')).backgroundColor);
     for(const button of document.querySelectorAll('[data-ask]')){
      button.click();
