@@ -1,5 +1,7 @@
 # Checking the Taxis 75 ETH demonstration
 
+[Claimant-bound Bitcoin experiment](CLAIMANT.md) · Reconstruct the Taproot address and verify the spend offline.
+
 [Explore the three Taxis demonstrations](https://dialethia.github.io/taxis-verification/) · [Compare two 600-sat payments](https://dialethia.github.io/taxis-verification/payments.html)
 
 I independently verified the published Groth16 proof for the condition **Starfish holds at least 75 ETH on Ethereum mainnet**. I also checked the Bitcoin spend signature. The interesting part is where the evidence stops. A valid signature alone can't tell us how the signer obtained the key.
