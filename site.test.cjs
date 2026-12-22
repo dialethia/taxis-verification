@@ -26,9 +26,11 @@ async function main() {
       ids[url] = await p.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
       links.push(...await p.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href)));
       assert.equal(await p.locator('h1').count(),1);
-      if (slug === 'index' || slug === 'simulator') {
+      if (['index','simulator','explainer'].includes(slug)) {
         assert.deepEqual(await p.locator('.mast nav a').evaluateAll(nodes =>
           nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','index.html#demos']);
+      }
+      if (slug === 'index' || slug === 'simulator') {
         assert(await p.locator('.learn img').evaluate(el => el.naturalWidth > 0));
         assert.equal(await p.locator('h1').evaluate(el => getComputedStyle(el).fontWeight), '750');
       }

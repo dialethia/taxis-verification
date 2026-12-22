@@ -1,6 +1,6 @@
 # Taxis Verification · local exhibit
 
-Use the [design system](DESIGN.md) for new pages and changes. The homepage and simulator share the learning masthead and visual tokens. The homepage returns to the research theme at the archive.
+Use the [design system](DESIGN.md) for new pages and changes. The homepage, guide and simulator share the learning masthead and visual tokens. The homepage returns to the research theme at the archive.
 
 Open [site/index.html](site/index.html) directly in a browser. The nine pages use relative links, bundled fonts and locally drawn diagrams. No server, wallet, analytics or external requests are required. Source links and block explorer links leave the site when selected.
 

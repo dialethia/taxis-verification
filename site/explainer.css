@@ -169,7 +169,7 @@ input[type=range]::-moz-range-thumb{width:34px;height:46px;border-radius:12px;bo
   #proof .body,#claimant .body{display:contents}
   #proof .grid,#claimant .grid{grid-template-rows:auto 332px auto auto}
   #proof .head,#claimant .head{grid-area:1/1}
-  #proof .art,#claimant .art{grid-area:2/1/4/2;align-self:start;position:sticky;top:0;z-index:2;height:332px;max-width:none;padding-block:8px;background:var(--bg)}
+  #proof .art,#claimant .art{grid-area:2/1/4/2;align-self:start;position:sticky;top:var(--mast-height);z-index:2;height:332px;max-width:none;padding-block:8px;background:var(--bg)}
   #proof .drawing svg,#claimant .drawing svg{height:284px}
   #proof .sim,#claimant .sim{grid-area:3/1;margin-top:-10px}
   #proof .rec,#claimant .rec{grid-area:4/1}
@@ -238,3 +238,39 @@ input[type=range]::-moz-range-thumb{width:34px;height:46px;border-radius:12px;bo
 .further span{grid-column:1;color:var(--soft);max-width:42ch}
 .further a::after{content:"↗";grid-area:1/2;color:var(--orange);font-size:22px}
 .further a:is(:hover,:focus-visible) strong{text-decoration:underline}
+
+
+/* The guide has its own layout and chapter rail. Keep the site links in reach
+   while leaving enough room for the sticky proof drawing and its controls. */
+@font-face{font-family:Instrument;src:url(fonts/instrument-serif-400-latin.woff2)}
+@font-face{font-family:Instrument;font-style:italic;src:url(fonts/instrument-serif-400i-latin.woff2)}
+html{--mast-height:80px;scroll-padding-top:var(--mast-height)}
+.mast{position:sticky;top:0;z-index:9;font:16px/1.56 Schibsted,Arial,sans-serif}
+.mast .top,.mast nav,.mast .brand,.mast .git{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mast .top{width:min(88%,1220px);height:calc(var(--mast-height) - 1px)}
+.mast a{text-decoration:none}
+.mast .brand{font:34px/1 Instrument,serif;gap:6px;white-space:nowrap}
+.mast .brand span{font-style:italic}
+.mast .brand svg{margin-right:5px}
+.mast nav{gap:36px;margin-left:auto;margin-right:24px;font-size:14px}
+.mast nav a{display:flex;align-items:center;min-height:44px}
+.mast .git{gap:10px;font-size:14px;font-weight:550;padding:9px 15px}
+@media(max-width:1050px){
+ .mast .top{width:92%}
+ .mast nav{gap:22px;margin-right:10px}
+}
+@media(max-width:840px){
+ html{--mast-height:45px}
+ .mast{top:-64px}
+ /* Bring the wordmark and GitHub back into view for reverse keyboard travel. */
+ .mast:has(.brand:focus-visible,.git:focus-visible){top:0}
+ .mast .top{height:auto;flex-wrap:wrap;gap:0;width:90%}
+ .mast .brand{font-size:27px;height:64px}
+ .mast .brand svg{width:32px}
+ .mast .git{font-size:12px;padding:7px 10px;gap:6px}
+ .mast nav{order:3;width:100%;margin:0;font-size:13px;gap:6px}
+}
+@media(max-width:370px){
+ .mast .brand{font-size:24px}
+ .mast .git svg{display:none}
+}

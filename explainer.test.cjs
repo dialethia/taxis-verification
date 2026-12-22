@@ -12,6 +12,27 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
     if(r.request().url().startsWith(new URL('.',url).href)) return r.continue();
     errors.push(r.request().url());return r.abort();
    });
+   const home = new URL('index.html', url).href;
+   await page.goto(home);
+   await page.click('.choices a[href="explainer.html"]');
+   assert.equal(page.url(), url);
+   assert.equal(await page.locator('.mast [aria-current="page"]').innerText(), 'Guide');
+   await page.goto(url + '#pool');
+   await page.evaluate(() => document.fonts.ready);
+   for (const hash of ['#pool', '#proof', '#claimant']) {
+    if (hash !== '#pool') await page.click('.rail a[href="' + hash + '"]');
+    await page.waitForFunction(id => {
+     const nav = document.querySelector('.mast nav').getBoundingClientRect();
+     const mast = document.querySelector('.mast').getBoundingClientRect();
+     const section = document.querySelector(id).getBoundingClientRect();
+     return nav.top >= 0 && nav.bottom <= mast.bottom && Math.abs(section.top - mast.bottom) < 2;
+    }, hash, {timeout:3000});
+   }
+   await page.click('.mast a[href="simulator.html"]');
+   assert.equal(page.url(), new URL('simulator.html',url).href);
+   await page.goBack();
+   await page.click('.mast a[href="index.html#demos"]');
+   assert.equal(page.url(), home+'#demos');
    await page.goto(url);
    const result=await page.evaluate(async()=>{
     await document.fonts.ready;
