@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 376" fill="none" stroke="#17122b" stroke-linejoin="round">
+ <defs>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#17122b" opacity=".22" stroke="none"/></pattern>
+  <path id="star" d="M0-16Q1 0 15 0Q0 1 0 16Q-1 0-15 0Q0-1 0-16" fill="#17122b"/>
+  <path id="wire" d="M90 133C230 133 132 301 251 301S290 85 449 85"/>
+ </defs>
+ <rect x="3" y="3" width="530" height="365" fill="url(#dots)" stroke="none"/>
+ <g stroke-width="1.5" stroke-dasharray="4 6"><path d="M22 191H515M271 22V352"/><circle cx="271" cy="191" r="125"/></g>
+ <g stroke-width="1.7">
+  <use href="#wire" y="-21"/><use href="#wire" y="-14"/><use href="#wire" y="-7"/><use href="#wire"/><use href="#wire" y="7"/><use href="#wire" y="14"/><use href="#wire" y="21"/>
+ </g>
+ <g transform="translate(86 128) rotate(-13)" stroke-width="3">
+  <circle cx="-6" cy="7" r="63" fill="#17122b"/><circle r="63" fill="#efedff"/>
+  <g stroke-width="2"><path fill="#b7c1ff" d="M0-45 27 1 0 17-27 1Z"/><path fill="#17122b" d="M0-45V17L27 1ZM0 26 26 10 0 45Z"/><path fill="#b7c1ff" d="M0 26-26 10 0 45Z"/><path d="M-27 1 0-10 27 1"/></g>
+ </g>
+ <g transform="translate(436 90) rotate(12)" stroke-width="3">
+  <circle cy="7" r="71" fill="#17122b"/><circle r="71" fill="#ff9838"/><circle r="58" stroke-width="1.5"/>
+  <path fill="#17122b" stroke="none" fill-rule="evenodd" d="M-29-34H-13V-46H-5V-34H4V-46H12V-33C38-31 37-7 25-3C45 5 35 33 12 33V46H4V34H-5V46H-13V34H-29V24H-21V-24H-29ZM-6-23V-6H3C22-6 22-23 3-23ZM-6 4V23H5C27 23 27 4 5 4Z"/>
+ </g>
+ <g transform="translate(244 233) rotate(-9)" stroke-width="3.5">
+  <path d="M-36-20V-68a41 41 0 0 1 82 0" stroke-width="24" stroke-linecap="round"/>
+  <path d="M-36-20V-68a41 41 0 0 1 82 0" stroke="#efedff" stroke-width="17" stroke-linecap="round"/>
+  <rect x="-77" y="-33" width="151" height="116" rx="20" fill="#17122b"/>
+  <rect x="-71" y="-41" width="151" height="116" rx="20" fill="#b5e3c8"/>
+  <path d="M-5 21a18 18 0 1 1 19 0l5 24h-29Z" fill="#17122b"/>
+ </g>
+ <use href="#star" x="216" y="58"/><use href="#star" x="451" y="276"/>
+ <path d="M44 262h77M44 268h56M44 274h36M401 311h70M401 317h50M401 323h30" stroke-width="2"/>
+ <circle cx="144" cy="312" r="7" fill="#ff9838" stroke-width="2"/><circle cx="337" cy="42" r="7" fill="#b5e3c8" stroke-width="2"/>
+</svg>

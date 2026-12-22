@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" fill="none" stroke="#17122b" stroke-width="2.5" stroke-linejoin="round">
+ <defs>
+  <path id="ticket" d="M0 0H156V29a10 10 0 0 0 0 20V78H0V49a10 10 0 0 0 0-20Z"/>
+  <g id="print" fill="#17122b"><path d="M22 54H88M22 61H71M105 3V75" stroke-dasharray="4 3"/>
+  <path d="M21 17h3v29h-3zm7 0h6v29h-6zm9 0h2v29h-2zm5 0h4v29h-4zm9 0h2v29h-2zm5 0h7v29h-7zm11 0h4v29h-4zm6 0h2v29h-2zm6 0h7v29h-7z" stroke="none"/></g>
+ </defs>
+ <g transform="translate(12 57) rotate(-14)">
+  <use href="#ticket" y="5" fill="#17122b"/><use href="#ticket" fill="#ff9838"/><use href="#print"/>
+  <path d="m119 29 19 19m-19 0 19-19" stroke-width="5"/>
+ </g>
+ <g transform="translate(155 37) rotate(12)">
+  <use href="#ticket" y="5" fill="#17122b"/><use href="#ticket" fill="#b5e3c8"/><use href="#print"/>
+  <path d="m115 39 10 10 15-21" stroke-width="5"/>
+ </g>
+ <path d="M221 9v22m-11-11h22M89 135v18m-9-9h18"/>
+</svg>

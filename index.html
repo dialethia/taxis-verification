@@ -3,21 +3,46 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Overview · Taxis Verification</title>
-<link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learn.css"><script defer src="site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap top"><a class="brand" href="index.html"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M1 16 C10 -23, 28 58, 37 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 16.5 C10 -17, 28 52, 37 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17 C10 -11, 28 46, 37 17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17.5 C10 -5, 28 40, 37 16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18 C10 1, 28 34, 37 16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18.5 C10 7, 28 28, 37 15.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 19 C10 13, 28 22, 37 15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Taxis<span>Verification</span></a>
-<nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a><a href="payments.html">Payment checker</a><a href="verify.html">Verify yourself</a></nav>
+<header class="mast"><div class="wrap top"><a class="brand" href="index.html"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M1 16 C10 -23, 28 58, 37 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 16.5 C10 -17, 28 52, 37 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17 C10 -11, 28 46, 37 17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17.5 C10 -5, 28 40, 37 16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18 C10 1, 28 34, 37 16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18.5 C10 7, 28 28, 37 15.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 19 C10 13, 28 22, 37 15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Taxis<span>Verification</span></a>
+<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos">Research</a></nav>
 <a class="git" href="https://github.com/dialethia/taxis-verification" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg> GitHub <span aria-hidden="true">↗</span></a></div></header>
-<main id="main"><div class="hero"><div class="wrap lead">
-<div class="copy"><div class="eyebrow"><i></i> Independent verification</div>
-<h1>Bitcoin locks,<br><em>proof by proof.</em></h1>
-<p>Taxis ties a Bitcoin payout to a condition. Follow the evidence behind three mainnet demonstrations and a Bitcoin key experiment.</p>
-<div class="actions"><a class="button" href="#demos">Explore demos <span>↓</span></a>
-<a class="plain" href="verify.html">Verify yourself <span>→</span></a></div></div>
-<div class="field"><canvas data-art="wave" aria-hidden="true"></canvas></div>
-</div></div>
-<section class="wrap" id="demos"><div class="heading"><h2>Mainnet demonstrations</h2>
-<span class="stamp">19–20 Dec 2026</span></div>
+<main id="main"><section class="learn" aria-labelledby="welcome"><div class="wrap gateway">
+<div><div class="eyebrow">Independent Taxis research</div>
+<h1 id="welcome">Bitcoin, unlocked<br>by conditions.</h1>
+<p><a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> is an experiment by <a href="https://tacit.finance/" rel="noopener noreferrer">Tacit</a> that lets you set a condition for spending bitcoin. Someone can unlock it by proving the condition was met on Bitcoin or Ethereum.</p>
+<p>Imagine offering a bitcoin reward if a fundraiser on Ethereum reaches its goal. How could you pay it out when Bitcoin can’t read the fundraiser’s balance?</p>
+<p class="byline">I’m dialethia. I checked the proofs and Bitcoin signatures from <a href="#demos">three demonstrations</a> by z0r0z.</p>
+<div class="choices"><a class="action primary" href="explainer.html">Start the guide <span aria-hidden="true">→</span></a>
+<a class="action" href="simulator.html">Try the simulator <span aria-hidden="true">→</span></a></div></div>
+<img src="unlock.svg" alt="" width="540" height="376">
+</div>
+<section class="primer" aria-labelledby="mechanism"><div class="wrap">
+<div class="eyebrow">Imaginary fundraiser · No money moves</div>
+<h2 id="mechanism">The bitcoin stays on Bitcoin.</h2>
+<p>The campaign wants to raise 75 ether (ETH), the currency of Ethereum. Try changing the balance to see how a proof connects the two networks.</p>
+<fieldset><legend>Campaign balance</legend>
+<input type="radio" id="met" name="balance" checked><label for="met">75 ETH</label>
+<input type="radio" id="short" name="balance"><label for="short">74 ETH</label>
+<ol class="flow" aria-live="polite" aria-atomic="true">
+<li><span class="mono">01 / Condition</span><h3>Set the goal</h3><p>You set aside bitcoin and choose a rule. To unlock the reward, someone must show that the campaign held at least 75 ETH at a particular point in time.</p></li>
+<li><span class="mono">02 / Proof</span><div class="yes"><h3>Prove the balance</h3><p>At 75 ETH, someone can make a digital proof that the campaign reached its goal. Taxis checks this proof outside Bitcoin.</p></div>
+<div class="no"><h3>One ETH short</h3><p>A balance of 74 ETH falls below the goal. Nobody can make a valid proof that this snapshot shows at least 75 ETH.</p></div></li>
+<li><span class="mono">03 / Bitcoin</span><div class="yes"><h3>✓ Payment possible</h3><p>The proof can unlock the key needed to sign a payment. Bitcoin checks the signature. It never sees the Ethereum balance.</p></div>
+<div class="no"><h3>× Goal unmet</h3><p>This snapshot can’t unlock the reward. A proof made from an earlier qualifying balance could still work.</p></div></li>
+</ol></fieldset>
+<div class="potential"><h2>What could this enable?</h2>
+<div><p>A buyer could put bitcoin in escrow until an Ethereum contract records delivery. A borrower could get bitcoin collateral back when a loan is repaid. A developer could offer a reward for a particular Bitcoin payment.</p>
+<p>These are possible applications. Each needs a reliable record of the event, a way to identify who gets paid and a plan for refunds. A proof of what a contract recorded can’t tell you whether a parcel actually arrived.</p></div></div>
+<h2>See it in action</h2>
+<div class="paths">
+<a href="explainer.html"><strong>Guide →</strong>See what actually happened when z0r0z tied 7,000 satoshis (small units of bitcoin) to the balance of Starfish, Tacit’s privacy pool on Ethereum.</a>
+<a href="simulator.html"><strong>Simulator →</strong>Compare two Bitcoin payments for the same amount. Change one detail to see which payment qualifies.</a>
+<a href="#demos"><strong>Research ↓</strong>Inspect the published proofs and Bitcoin transactions, then reproduce my checks.</a>
+</div></div></section></section>
+<section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–21 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
+<a class="plain" href="verify.html">Verify the results yourself <span>→</span></a></div>
 <div class="cards"><a class="card" href="75eth.html">
 <div class="art"><canvas data-art="75eth" aria-hidden="true"></canvas><span class="mono">01 / Balance</span><span class="badge"><span aria-hidden="true">✓</span> Replay verified</span></div>
 <div class="summary"><h3>75 ETH<span>↗</span></h3><p>A Bitcoin payout depended on Starfish holding at least 75 ETH.</p>
@@ -28,16 +53,17 @@
 <div class="art"><canvas data-art="vending" aria-hidden="true"></canvas><span class="mono">03 / Payment</span><span class="badge"><span aria-hidden="true">✓</span> Replay verified</span></div>
 <div class="summary"><h3>Vending<span>↗</span></h3><p>The gate required a tagged payment of at least 600 sats.</p>
 <div class="facts"><span>Bitcoin → Bitcoin</span><span>1,000 sats locked</span></div></div></a></div>
-<p class="small">The original demonstrations opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
-<a class="banner" href="explainer.html"><div><span class="eyebrow">Interactive guide</span>
-<h2>Taxis, <em>thread by thread.</em></h2><p>Change the Ethereum balance, follow the proof to a Bitcoin spend and see what a second key changes.</p></div>
-<span class="button">Try the simulation →</span></a>
+<p class="small"><a class="plain" href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a> reports opening the locks in the original demonstrations. I checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
 <a class="banner experiment" href="claimant.html"><div><span class="eyebrow">Experimental · Bitcoin</span>
 <h2>Two keys, <em>one output.</em></h2><p>How do a test lock key and a claimant’s key produce the address that received 1,000 sats?</p></div>
 <span class="button">Explore the experiment →</span></a>
 <a class="banner" href="payments.html"><div><span class="eyebrow">Payment checker</span>
 <h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
-<span class="button">Compare payments →</span></a></section></main>
+<span class="button">Compare payments →</span></a>
+<section class="about"><h2>About this project</h2>
+<p>I’m <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a>. I’ve contributed to Tacit. For this independent project I checked the published proofs and Bitcoin spend signatures using the verification material supplied by <a class="out" href="https://x.com/z0r0zzz" target="_blank" rel="noopener noreferrer">z0r0z <span aria-hidden="true">↗</span></a>. Those checks can’t establish that the proof was the only way to obtain the signing key.</p>
+<p>Read <a class="plain" href="verify.html">how I verified the examples</a> or explore <a class="out" href="https://tacit.finance/taxis/#build" target="_blank" rel="noopener noreferrer">Tacit’s builder resources <span aria-hidden="true">↗</span></a>.</p></section></section></main>
+
 <footer class="wrap"><span>Independent research by <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a></span>
 <span>Based on <a class="out" href="https://tacit.finance/taxis/" target="_blank" rel="noopener noreferrer">Tacit Taxis <span aria-hidden="true">↗</span></a> by z0r0z</span>
 <a class="out" href="https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a" target="_blank" rel="noopener noreferrer">Replay ba821b7 <span aria-hidden="true">↗</span></a></footer></body></html>
