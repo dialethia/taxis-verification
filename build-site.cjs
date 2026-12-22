@@ -81,7 +81,6 @@ assert.equal(late.tagHex, early.tagHex + result.statementDigest);
 assert.equal(early.script, late.script);
 assert.match(early.script,/^[a-f0-9]{44}$/);
 
-const nav = [['index','Overview'],['payments','Payment checker'],['verify','Verify yourself']];
 const mark = `<svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true">${Array.from({length:7},(_,i)=>`<path d="M1 ${16+i/2} C10 ${-23+6*i}, 28 ${58-6*i}, 37 ${18-i/2}" fill="none" stroke="currentColor" stroke-width="1.6"/>`).join('')}</svg>`;
 const github = `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg>`;
 const bound = require('./claimant.cjs').replay();
@@ -95,9 +94,10 @@ function page(id,title,body) {
 <link rel="stylesheet" href="style.css">${id==='index'?'<link rel="stylesheet" href="learn.css">':''}<script defer src="site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header${id==='index'?' class="mast"':''}><div class="wrap top"><a class="brand" href="index.html">${mark}Taxis<span>Verification</span></a>
-${id==='index'?'<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos">Research</a></nav>':`<nav aria-label="Main">${nav.map(([slug,text])=>`<a href="${slug}.html"${slug===id?' aria-current="page"':''}>${text}</a>`).join('')}</nav>`}
+<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos">Research</a></nav>
 <a class="git" href="${repo}" target="_blank" rel="noopener noreferrer">${github} GitHub ${arrow}</a></div></header>
 <main id="main">${body}</main>
+${id==='index'?'':'<div class="wrap research-links"><a href="index.html">Overview</a><a href="payments.html">Payment checker</a><a href="verify.html">Verify yourself</a></div>'}
 <footer class="wrap"><span>Independent research by ${out('https://github.com/dialethia','dialethia')}</span>
 <span>Based on ${out('https://tacit.finance/taxis/','Tacit Taxis')} by z0r0z</span>
 ${out(repo+'/tree/'+revision,'Replay '+revision.slice(0,7))}</footer></body></html>
@@ -111,6 +111,7 @@ page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div c
 <h1 id="welcome">Bitcoin, unlocked<br>by conditions.</h1>
 <p><a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> is an experiment by <a href="https://tacit.finance/" rel="noopener noreferrer">Tacit</a> that lets you set a condition for spending bitcoin. Someone can unlock it by proving the condition was met on Bitcoin or Ethereum.</p>
 <p>Imagine offering a bitcoin reward if a fundraiser on Ethereum reaches its goal. How could you pay it out when Bitcoin can’t read the fundraiser’s balance?</p>
+<p class="byline">I checked the proofs and Bitcoin signatures from <a href="#demos">three demonstrations</a> by z0r0z.</p>
 <div class="choices"><a class="action primary" href="explainer.html">Start the guide <span aria-hidden="true">→</span></a>
 <a class="action" href="simulator.html">Try the simulator <span aria-hidden="true">→</span></a></div></div>
 <img src="unlock.svg" alt="" width="540" height="376">
@@ -136,15 +137,15 @@ page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div c
 <div class="paths">
 <a href="explainer.html"><strong>Guide →</strong>See what actually happened when z0r0z tied 7,000 satoshis (small units of bitcoin) to the balance of Starfish, Tacit’s privacy pool on Ethereum.</a>
 <a href="simulator.html"><strong>Simulator →</strong>Compare two Bitcoin payments for the same amount. Change one detail to see which payment qualifies.</a>
-<a href="#demos"><strong>Research ↓</strong>Inspect the published proofs and Bitcoin transactions, then reproduce our checks.</a>
+<a href="#demos"><strong>Research ↓</strong>Inspect the published proofs and Bitcoin transactions, then reproduce my checks.</a>
 </div></div></section></section>
-<section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–20 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
+<section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–21 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
 <a class="plain" href="verify.html">Verify the results yourself <span>→</span></a></div>
 <div class="cards">${demos.map(d=>`<a class="card" href="${d.id}.html">
 <div class="art">${drawing(d.id)}<span class="mono">${d.number} / ${d.type}</span>${badge()}</div>
 <div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
 <div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
-<p class="small">The original demonstrations by <a class="plain" href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a> opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
+<p class="small"><a class="plain" href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a> reports opening the locks in the original demonstrations. I checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
 <a class="banner experiment" href="claimant.html"><div><span class="eyebrow">Experimental · Bitcoin</span>
 <h2>Two keys, <em>one output.</em></h2><p>How do a test lock key and a claimant’s key produce the address that received ${num(bound.locked)} sats?</p></div>
 <span class="button">Explore the experiment →</span></a>
@@ -152,8 +153,8 @@ page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div c
 <h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
 <span class="button">Compare payments →</span></a>
 <section class="about"><h2>About this project</h2>
-<p>This is an independent project by ${out('https://github.com/dialethia','dialethia')}. We checked the proofs and spend signatures published by ${out('https://x.com/z0r0zzz','z0r0z')}. We relied on the published verification material and didn’t establish that the proof was the only way to obtain the signing key.</p>
-<p>Read <a class="plain" href="verify.html">how we verified the examples</a> or explore ${out('https://tacit.finance/taxis/#build','Tacit’s builder resources')}.</p></section></section>`);
+<p>I’m ${out('https://github.com/dialethia','dialethia')}. I’ve contributed to Tacit. For this independent project I checked the published proofs and Bitcoin spend signatures using the verification material supplied by ${out('https://x.com/z0r0zzz','z0r0z')}. Those checks can’t establish that the proof was the only way to obtain the signing key.</p>
+<p>Read <a class="plain" href="verify.html">how I verified the examples</a> or explore ${out('https://tacit.finance/taxis/#build','Tacit’s builder resources')}.</p></section></section>`);
 
 const back = '<a class="back" href="index.html#demos">← All demonstrations</a>';
 const code = (label,value) => `<div class="code"><div><span>${label}</span><button type="button" data-copy>Copy</button></div><code>${value}</code></div>`;

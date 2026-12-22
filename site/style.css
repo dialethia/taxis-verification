@@ -160,3 +160,7 @@ code{display:block;font:inherit;overflow-wrap:anywhere;white-space:pre-wrap;user
 .experiment .eyebrow,.experiment em{color:#a3bde8}
 .experiment .button{background:#a3bde8}
 .trail .code{min-width:0}
+
+.gateway p.byline {font-size:15px}
+.research-links {display:flex;flex-wrap:wrap;gap:12px 24px;margin-block:28px;font-size:14px}
+.research-links a {text-decoration:underline;text-underline-offset:4px}

@@ -13,6 +13,7 @@
 <h1 id="welcome">Bitcoin, unlocked<br>by conditions.</h1>
 <p><a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> is an experiment by <a href="https://tacit.finance/" rel="noopener noreferrer">Tacit</a> that lets you set a condition for spending bitcoin. Someone can unlock it by proving the condition was met on Bitcoin or Ethereum.</p>
 <p>Imagine offering a bitcoin reward if a fundraiser on Ethereum reaches its goal. How could you pay it out when Bitcoin can’t read the fundraiser’s balance?</p>
+<p class="byline">I checked the proofs and Bitcoin signatures from <a href="#demos">three demonstrations</a> by z0r0z.</p>
 <div class="choices"><a class="action primary" href="explainer.html">Start the guide <span aria-hidden="true">→</span></a>
 <a class="action" href="simulator.html">Try the simulator <span aria-hidden="true">→</span></a></div></div>
 <img src="unlock.svg" alt="" width="540" height="376">
@@ -38,9 +39,9 @@
 <div class="paths">
 <a href="explainer.html"><strong>Guide →</strong>See what actually happened when z0r0z tied 7,000 satoshis (small units of bitcoin) to the balance of Starfish, Tacit’s privacy pool on Ethereum.</a>
 <a href="simulator.html"><strong>Simulator →</strong>Compare two Bitcoin payments for the same amount. Change one detail to see which payment qualifies.</a>
-<a href="#demos"><strong>Research ↓</strong>Inspect the published proofs and Bitcoin transactions, then reproduce our checks.</a>
+<a href="#demos"><strong>Research ↓</strong>Inspect the published proofs and Bitcoin transactions, then reproduce my checks.</a>
 </div></div></section></section>
-<section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–20 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
+<section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–21 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
 <a class="plain" href="verify.html">Verify the results yourself <span>→</span></a></div>
 <div class="cards"><a class="card" href="75eth.html">
 <div class="art"><canvas data-art="75eth" aria-hidden="true"></canvas><span class="mono">01 / Balance</span><span class="badge"><span aria-hidden="true">✓</span> Replay verified</span></div>
@@ -52,7 +53,7 @@
 <div class="art"><canvas data-art="vending" aria-hidden="true"></canvas><span class="mono">03 / Payment</span><span class="badge"><span aria-hidden="true">✓</span> Replay verified</span></div>
 <div class="summary"><h3>Vending<span>↗</span></h3><p>The gate required a tagged payment of at least 600 sats.</p>
 <div class="facts"><span>Bitcoin → Bitcoin</span><span>1,000 sats locked</span></div></div></a></div>
-<p class="small">The original demonstrations by <a class="plain" href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a> opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
+<p class="small"><a class="plain" href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a> reports opening the locks in the original demonstrations. I checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
 <a class="banner experiment" href="claimant.html"><div><span class="eyebrow">Experimental · Bitcoin</span>
 <h2>Two keys, <em>one output.</em></h2><p>How do a test lock key and a claimant’s key produce the address that received 1,000 sats?</p></div>
 <span class="button">Explore the experiment →</span></a>
@@ -60,8 +61,9 @@
 <h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
 <span class="button">Compare payments →</span></a>
 <section class="about"><h2>About this project</h2>
-<p>This is an independent project by <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a>. We checked the proofs and spend signatures published by <a class="out" href="https://x.com/z0r0zzz" target="_blank" rel="noopener noreferrer">z0r0z <span aria-hidden="true">↗</span></a>. We relied on the published verification material and didn’t establish that the proof was the only way to obtain the signing key.</p>
-<p>Read <a class="plain" href="verify.html">how we verified the examples</a> or explore <a class="out" href="https://tacit.finance/taxis/#build" target="_blank" rel="noopener noreferrer">Tacit’s builder resources <span aria-hidden="true">↗</span></a>.</p></section></section></main>
+<p>I’m <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a>. I’ve contributed to Tacit. For this independent project I checked the published proofs and Bitcoin spend signatures using the verification material supplied by <a class="out" href="https://x.com/z0r0zzz" target="_blank" rel="noopener noreferrer">z0r0z <span aria-hidden="true">↗</span></a>. Those checks can’t establish that the proof was the only way to obtain the signing key.</p>
+<p>Read <a class="plain" href="verify.html">how I verified the examples</a> or explore <a class="out" href="https://tacit.finance/taxis/#build" target="_blank" rel="noopener noreferrer">Tacit’s builder resources <span aria-hidden="true">↗</span></a>.</p></section></section></main>
+
 <footer class="wrap"><span>Independent research by <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a></span>
 <span>Based on <a class="out" href="https://tacit.finance/taxis/" target="_blank" rel="noopener noreferrer">Tacit Taxis <span aria-hidden="true">↗</span></a> by z0r0z</span>
 <a class="out" href="https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a" target="_blank" rel="noopener noreferrer">Replay ba821b7 <span aria-hidden="true">↗</span></a></footer></body></html>

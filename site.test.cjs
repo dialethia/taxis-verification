@@ -26,10 +26,8 @@ async function main() {
       ids[url] = await p.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
       links.push(...await p.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href)));
       assert.equal(await p.locator('h1').count(),1);
-      if (['index','simulator','explainer'].includes(slug)) {
-        assert.deepEqual(await p.locator('.mast nav a').evaluateAll(nodes =>
-          nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','index.html#demos']);
-      }
+      assert.deepEqual(await p.locator('header nav[aria-label="Main"] a').evaluateAll(nodes =>
+        nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','index.html#demos']);
       if (slug === 'index' || slug === 'simulator') {
         assert(await p.locator('.learn img').evaluate(el => el.naturalWidth > 0));
         assert.equal(await p.locator('h1').evaluate(el => getComputedStyle(el).fontWeight), '750');
@@ -48,12 +46,21 @@ async function main() {
         await p.focus('#met');
         await p.keyboard.press('ArrowRight');
         await snapshot('#short', '.no', '.yes');
+        assert.match(await p.innerText('.flow li:nth-child(2)'), /74 ETH falls below the goal.*Nobody can make a valid proof/s);
+        assert.equal(await p.innerText('.flow .no h3 >> nth=1'), '× Goal unmet');
+        assert.match(await p.innerText('.flow li:last-child'), /can’t unlock the reward.*earlier qualifying balance could still work/s);
+        assert.match(await p.innerText('#demos .small'), /reports opening the locks/);
+        assert.match(await p.innerText('.about'), /contributed to Tacit/);
         await p.locator('label[for=met]').click();
         await snapshot('#met', '.yes', '.no');
         assert.deepEqual(await p.locator('.choices a').evaluateAll(nodes =>
           nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html']);
       }
       if (slug === 'explainer') {
+        for (const label of ['← All demonstrations','Explore the evidence behind the demonstrations →']) {
+          assert.equal(await p.getByRole('link', {name:label,exact:true}).getAttribute('href'), 'index.html#demos');
+        }
+        assert.equal(await p.locator('main a[href="simulator.html"]').count(), 1);
         const destinations = await p.locator('.hero .lede a, #pool .head a, .further a').evaluateAll(nodes =>
           nodes.map(a => [a.href, a.relList.contains('noreferrer')]));
         const official = 'https://tacit.finance/';
