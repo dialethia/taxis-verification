@@ -1,0 +1,99 @@
+// Run directly with PLAYWRIGHT pointing at playwright-core and Chrome installed.
+const {chromium} = require(process.env.PLAYWRIGHT || 'playwright-core');
+const assert = require('node:assert/strict');
+const url = require('node:url').pathToFileURL(__dirname + '/site/simulator.html').href;
+
+async function test(page, width) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('requestfailed', request => errors.push(request.url()));
+  page.on('request', request => {
+    if (!request.url().startsWith(new URL('.', url).href)) errors.push(request.url());
+  });
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator('#timeline button');
+  const history = await rows.allTextContents();
+  assert.equal(history.length, 5);
+  const check = async (state, reason, edited = true) => {
+    assert.equal(await page.getAttribute('#result','data-state'), state);
+    assert.match(await page.textContent('#reason'), reason);
+    assert.equal(await page.textContent('#mode'), edited ? 'What if?' : 'On record');
+    assert.deepEqual(await rows.allTextContents(), history);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  const originals = [
+    ['fail', /lacks the digest/], ['fail', /Creating/], ['pass', /tag identifies/],
+    ['fail', /too early/], ['pass', /specified transaction/]
+  ];
+  const start = async i => {
+    await rows.nth(i).press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id),'desk');
+    await check(...originals[i], false);
+  };
+  const change = (field, value) => page.selectOption('#' + field, value);
+  await start(0);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id),'reset');
+  await page.focus('#tag');
+  await page.keyboard.press('k');
+  await check('pass', /tag identifies/);
+  await page.press('#reset', 'Space');
+  await check(...originals[0], false);
+  await start(1);
+  await change('confirmations','thirteen');
+  await check('fail', /Creating/);
+  await change('event','spent');
+  await check('pass', /specified transaction/);
+  await start(3);
+  await change('confirmations','two');
+  await check('pass', /specified transaction/);
+
+  for (const [i, cases] of [
+    [2, [
+      ['amount','short',/599/], ['amount','split',/neither output/],
+      ['script','wrong',/different destination/], ['tag','none',/missing/],
+      ['tag','duplicate',/exactly one/], ['tag','wrong',/different rule/],
+      ['tag','short',/lacks the digest/], ['confirmations','one',/too early/]
+    ]],
+    [4, [
+      ['origin','wrong',/different transaction/], ['output','sibling',/Output 0/],
+      ['event','created',/Creating/], ['confirmations','one',/too early/]
+    ]]
+  ]) {
+    await start(i);
+    for (const [field,value,reason] of cases) {
+      await change(field, value);
+      await check('fail', reason);
+      await page.click('#reset');
+      await check(...originals[i], false);
+    }
+    for (const select of await page.locator('select').all()) {
+      await select.selectOption('unknown');
+      await check('unknown', /Missing evidence/);
+      await page.click('#reset');
+    }
+    await change('confirmations','unknown');
+    await change(cases[0][0], cases[0][1]);
+    await check('fail', cases[0][2]);
+  }
+  await start(2);
+  await change('amount','extra');
+  await change('confirmations','two');
+  await check('pass', /tag identifies/);
+  assert.deepEqual(errors, []);
+}
+
+(async () => {
+  const browser = await chromium.launch({channel:'chrome',args:['--disable-background-networking']});
+  try {
+    for (const width of [320,390,841,1280]) {
+      const page = await browser.newPage({offline:true, viewport:{width,height:844}});
+      await test(page, width);
+      console.log('Simulator passed at', width);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {console.error(error); process.exitCode = 1;});

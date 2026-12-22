@@ -1,6 +1,6 @@
 # Taxis Verification · local exhibit
 
-Open [site/index.html](site/index.html) directly in a browser. The eight pages use relative links, bundled fonts and locally drawn diagrams. No server, wallet, analytics or external requests are required. Source links and block explorer links leave the site when selected.
+Open [site/index.html](site/index.html) directly in a browser. The nine pages use relative links, bundled fonts and locally drawn diagrams. No server, wallet, analytics or external requests are required. Source links and block explorer links leave the site when selected.
 
 The HTML records a historical replay of [ba821b7](https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a). The browser displays the results and highlights portions of the two tags. It does not verify proofs or evaluate new payments. The exact Ethereum observation comes from that revision’s README. It is separate from the proof inputs.
 
@@ -25,6 +25,8 @@ The [claimant experiment](CLAIMANT.md) has a bundled fixture and needs no fetch.
 With Chrome installed, point PLAYWRIGHT at a local playwright-core installation and run `node site.test.cjs`. The test runs offline, stubs clipboard writes, exercises the highlight and copy controls, checks exact text selection when the clipboard is unavailable, tests badge spacing, page widths and local links, and reports unexpected network requests.
 
 The [interactive guide](site/explainer.html) is a standalone simulation with its own stylesheet and script. The generator links to it and leaves its files intact. Run `node explainer.test.cjs` with the same PLAYWRIGHT setting to check the balance threshold, changed inputs, signature visibility, resets, and key and refund combinations.
+
+The standalone [condition simulator](site/simulator.html) compares simplified public rules using fixed scenarios from [PAYMENTS.md](PAYMENTS.md) and [TRIPWIRE.md](TRIPWIRE.md). It assumes valid records and claimant key material. It never accepts transaction data or checks proofs. Run `node simulator.test.cjs` with the same PLAYWRIGHT setting for timeline, keyboard, reset, missing evidence and boundary cases.
 
 ## Attribution
 

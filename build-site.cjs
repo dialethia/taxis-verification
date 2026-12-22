@@ -121,6 +121,9 @@ page('index','Overview',`<div class="hero"><div class="wrap lead">
 <div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
 <div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
 <p class="small">The original demonstrations opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
+<a class="banner experiment" href="simulator.html"><div><span class="eyebrow">Bitcoin condition simulator</span>
+<h2>Which event <em>counts?</em></h2><p>Compare two 600-sat payments, then try spending the wrong coin.</p></div>
+<span class="button">Try Vending and Tripwire →</span></a>
 <a class="banner" href="explainer.html"><div><span class="eyebrow">Interactive guide</span>
 <h2>Taxis, <em>thread by thread.</em></h2><p>Change the Ethereum balance, follow the proof to a Bitcoin spend and see what a second key changes.</p></div>
 <span class="button">Try the simulation →</span></a>

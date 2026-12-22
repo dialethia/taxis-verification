@@ -19,7 +19,7 @@ async function main() {
     }));
     const ids = {};
     const links = [];
-    for (const slug of ['index','75eth','tripwire','vending','claimant','payments','verify','explainer']) {
+    for (const slug of ['index','75eth','tripwire','vending','claimant','payments','verify','explainer','simulator']) {
       const url = pathToFileURL(join(__dirname, 'site', slug + '.html')).href;
       await p.goto(url);
       await p.evaluate(() => document.fonts.ready);
