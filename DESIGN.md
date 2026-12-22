@@ -6,7 +6,7 @@ Give readers a question they can answer. The overview connects two ways of answe
 | --- | --- | --- |
 | Learn and experiment | [Guide](site/explainer.html), [Simulator](site/simulator.html) | Ask a concrete question. Show a real example, change one variable, explain the outcome and offer a reset. |
 | Verify and research | [Claimant](site/claimant.html), [Payments](site/payments.html) | Lead with what was checked. Keep evidence, limitations, provenance and reproduction links together. |
-| Find a starting point | [Overview](site/index.html) | Start with the guide and simulator. Use the dark archive for the transition from an exercise to the recorded evidence. Keep the demos anchor stable. |
+| Find a starting point | [Overview](site/index.html) | Introduce Taxis and why it matters before naming the tools. Distinguish an illustrative rule, possible applications and real demonstrations. Offer the guide and simulator. Use the dark archive for the transition from an exercise to the recorded evidence. Keep the demos anchor stable. |
 
 ## Shared identity
 

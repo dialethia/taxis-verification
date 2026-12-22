@@ -108,12 +108,36 @@ const drawing = name => `<canvas data-art="${name}" aria-hidden="true"></canvas>
 const badge = (label = 'Replay verified') => `<span class="badge"><span aria-hidden="true">✓</span> ${label}</span>`;
 page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div class="wrap gateway">
 <div><div class="eyebrow">Independent Taxis research</div>
-<h1 id="welcome">What unlocks<br>bitcoin?</h1>
-<p>Can a fundraising goal on Ethereum unlock a bitcoin reward? Explore how <a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> makes that possible, then test which payments qualify.</p>
+<h1 id="welcome">Bitcoin, unlocked<br>by conditions.</h1>
+<p><a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> is an experiment by <a href="https://tacit.finance/" rel="noopener noreferrer">Tacit</a> that lets you set a condition for spending bitcoin. Someone can unlock it by proving the condition was met on Bitcoin or Ethereum.</p>
+<p>Imagine offering a bitcoin reward if a fundraiser on Ethereum reaches its goal. How could you pay it out when Bitcoin can’t read the fundraiser’s balance?</p>
 <div class="choices"><a class="action primary" href="explainer.html">Start the guide <span aria-hidden="true">→</span></a>
 <a class="action" href="simulator.html">Try the simulator <span aria-hidden="true">→</span></a></div></div>
 <img src="unlock.svg" alt="" width="540" height="376">
-</div></section>
+</div>
+<section class="primer" aria-labelledby="mechanism"><div class="wrap">
+<div class="eyebrow">Imaginary fundraiser · No money moves</div>
+<h2 id="mechanism">The bitcoin stays on Bitcoin.</h2>
+<p>The campaign wants to raise 75 ether (ETH), the currency of Ethereum. Try changing the balance to see how a proof connects the two networks.</p>
+<fieldset><legend>Campaign balance</legend>
+<input type="radio" id="met" name="balance" checked><label for="met">75 ETH</label>
+<input type="radio" id="short" name="balance"><label for="short">74 ETH</label>
+<ol class="flow" aria-live="polite" aria-atomic="true">
+<li><span class="mono">01 / Condition</span><h3>Set the goal</h3><p>You set aside bitcoin and choose a rule. To unlock the reward, someone must show that the campaign held at least 75 ETH at a particular point in time.</p></li>
+<li><span class="mono">02 / Proof</span><div class="yes"><h3>Prove the balance</h3><p>At 75 ETH, someone can make a digital proof that the campaign reached its goal. Taxis checks this proof outside Bitcoin.</p></div>
+<div class="no"><h3>One ETH short</h3><p>A balance of 74 ETH falls below the goal. Nobody can make a valid proof that this snapshot shows at least 75 ETH.</p></div></li>
+<li><span class="mono">03 / Bitcoin</span><div class="yes"><h3>✓ Payment possible</h3><p>The proof can unlock the key needed to sign a payment. Bitcoin checks the signature. It never sees the Ethereum balance.</p></div>
+<div class="no"><h3>× Goal unmet</h3><p>This snapshot can’t unlock the reward. A proof made from an earlier qualifying balance could still work.</p></div></li>
+</ol></fieldset>
+<div class="potential"><h2>What could this enable?</h2>
+<div><p>A buyer could put bitcoin in escrow until an Ethereum contract records delivery. A borrower could get bitcoin collateral back when a loan is repaid. A developer could offer a reward for a particular Bitcoin payment.</p>
+<p>These are possible applications. Each needs a reliable record of the event, a way to identify who gets paid and a plan for refunds. A proof of what a contract recorded can’t tell you whether a parcel actually arrived.</p></div></div>
+<h2>See it in action</h2>
+<div class="paths">
+<a href="explainer.html"><strong>Guide →</strong>See what actually happened when z0r0z tied 7,000 satoshis (small units of bitcoin) to the balance of Starfish, Tacit’s privacy pool on Ethereum.</a>
+<a href="simulator.html"><strong>Simulator →</strong>Compare two Bitcoin payments for the same amount. Change one detail to see which payment qualifies.</a>
+<a href="#demos"><strong>Research ↓</strong>Inspect the published proofs and Bitcoin transactions, then reproduce our checks.</a>
+</div></div></section></section>
 <section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–20 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
 <a class="plain" href="verify.html">Verify the results yourself <span>→</span></a></div>
 <div class="cards">${demos.map(d=>`<a class="card" href="${d.id}.html">
@@ -126,7 +150,10 @@ page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div c
 <span class="button">Explore the experiment →</span></a>
 <a class="banner" href="payments.html"><div><span class="eyebrow">Payment checker</span>
 <h2>Two payments, <em>one match.</em></h2><p>Compare the tags on two confirmed 600-sat payments to the same address.</p></div>
-<span class="button">Compare payments →</span></a></section>`);
+<span class="button">Compare payments →</span></a>
+<section class="about"><h2>About this project</h2>
+<p>This is an independent project by ${out('https://github.com/dialethia','dialethia')}. We checked the proofs and spend signatures published by ${out('https://x.com/z0r0zzz','z0r0z')}. We relied on the published verification material and didn’t establish that the proof was the only way to obtain the signing key.</p>
+<p>Read <a class="plain" href="verify.html">how we verified the examples</a> or explore ${out('https://tacit.finance/taxis/#build','Tacit’s builder resources')}.</p></section></section>`);
 
 const back = '<a class="back" href="index.html#demos">← All demonstrations</a>';
 const code = (label,value) => `<div class="code"><div><span>${label}</span><button type="button" data-copy>Copy</button></div><code>${value}</code></div>`;

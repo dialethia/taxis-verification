@@ -36,6 +36,20 @@ async function main() {
       }
       if (slug === 'index') {
         assert.equal(await p.locator('#demos .art').count(), 3);
+        assert.deepEqual(await p.locator('.paths a').evaluateAll(nodes =>
+          nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','#demos']);
+        assert.equal(await p.locator('.flow li').count(), 3);
+        const snapshot = async (id, visible, hidden) => {
+          assert(await p.isChecked(id));
+          assert.equal(await p.locator('.flow ' + visible + ':visible').count(), 2);
+          assert.equal(await p.locator('.flow ' + hidden + ':visible').count(), 0);
+        };
+        await snapshot('#met', '.yes', '.no');
+        await p.focus('#met');
+        await p.keyboard.press('ArrowRight');
+        await snapshot('#short', '.no', '.yes');
+        await p.locator('label[for=met]').click();
+        await snapshot('#met', '.yes', '.no');
         assert.deepEqual(await p.locator('.choices a').evaluateAll(nodes =>
           nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html']);
       }
