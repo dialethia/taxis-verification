@@ -28,11 +28,25 @@ async function main() {
       assert.equal(await p.locator('h1').count(),1);
       assert.deepEqual(await p.locator('header nav[aria-label="Main"] a').evaluateAll(nodes =>
         nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','index.html#demos']);
+      if (!['index','explainer','simulator'].includes(slug)) {
+        assert.equal(await p.locator('header nav [aria-current="true"]').getAttribute('href'), 'index.html#demos');
+        assert.equal(await p.locator('main .newcomer a').getAttribute('href'), 'explainer.html');
+        const tools = p.getByRole('navigation', {name:'Research tools'});
+        assert.equal(await tools.count(), 1);
+        assert.deepEqual(await tools.locator('a').evaluateAll(nodes =>
+          nodes.map(a => [a.getAttribute('href'), a.getAttribute('aria-current')])), [
+          ['index.html', null], ['payments.html', slug === 'payments' ? 'page' : null],
+          ['verify.html', slug === 'verify' ? 'page' : null]
+        ]);
+      }
       if (slug === 'index' || slug === 'simulator') {
         assert(await p.locator('.learn img').evaluate(el => el.naturalWidth > 0));
         assert.equal(await p.locator('h1').evaluate(el => getComputedStyle(el).fontWeight), '750');
       }
       if (slug === 'index') {
+        assert.equal(await p.textContent('.byline'),
+          'I’m dialethia. I checked the proofs and Bitcoin signatures from three demonstrations by z0r0z.');
+        assert.equal(await p.textContent('#demos .heading .eyebrow'), 'Research archive · 19–21 Dec 2026');
         assert.equal(await p.locator('#demos .art').count(), 3);
         assert.deepEqual(await p.locator('.paths a').evaluateAll(nodes =>
           nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','#demos']);

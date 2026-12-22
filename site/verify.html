@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap top"><a class="brand" href="index.html"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M1 16 C10 -23, 28 58, 37 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 16.5 C10 -17, 28 52, 37 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17 C10 -11, 28 46, 37 17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17.5 C10 -5, 28 40, 37 16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18 C10 1, 28 34, 37 16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18.5 C10 7, 28 28, 37 15.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 19 C10 13, 28 22, 37 15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Taxis<span>Verification</span></a>
-<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos">Research</a></nav>
+<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos" aria-current="true">Research</a></nav>
 <a class="git" href="https://github.com/dialethia/taxis-verification" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg> GitHub <span aria-hidden="true">↗</span></a></div></header>
-<main id="main"><div class="wrap inner reading"><div class="eyebrow"><i></i> Reproduction guide</div>
+<main id="main"><p class="wrap newcomer">New to Taxis? <a href="explainer.html">Start with the guide</a> to see how a proof can unlock bitcoin.</p><div class="wrap inner reading"><div class="eyebrow"><i></i> Reproduction guide</div>
 <h1>Verify <em>yourself.</em></h1>
 <p class="intro">Run the checks that produced this snapshot. You’ll need Git, Node.js 20 or newer, npm and curl. No wallet or funds are needed.</p>
 <section><h2>Set up the replay</h2><p>Use the pinned revision of the <a class="out" href="https://github.com/dialethia/taxis-verification" target="_blank" rel="noopener noreferrer">verification repository <span aria-hidden="true">↗</span></a>. Run each step from the same terminal.</p>
@@ -46,7 +46,11 @@ node --test claimant.test.cjs</code></div>
 <p>Compare the printed address and signature digest with the experiment. All seven tests should pass.</p>
 <a class="plain" href="claimant.html">View experiment →</a> · <a class="out" href="https://github.com/dialethia/taxis-verification/blob/ba821b7520c99ce78279f2732d9e7adb33efe01a/CLAIMANT.md" target="_blank" rel="noopener noreferrer">Technical notes <span aria-hidden="true">↗</span></a></section>
 <section><h2>Where the checks stop</h2><p>The replay uses the published program identifiers and verifier key. It does not generate proofs, open full locks, validate full chains or prove the signing key could only have come from the proof. These pages are historical snapshots. They do not run the verifier in your browser.</p></section></div></main>
-<div class="wrap research-links"><a href="index.html">Overview</a><a href="payments.html">Payment checker</a><a href="verify.html">Verify yourself</a></div>
+<nav class="wrap research-links" aria-label="Research tools">
+<a href="index.html">Overview</a>
+<a href="payments.html">Payment checker</a>
+<a href="verify.html" aria-current="page">Verify yourself</a>
+</nav>
 <footer class="wrap"><span>Independent research by <a class="out" href="https://github.com/dialethia" target="_blank" rel="noopener noreferrer">dialethia <span aria-hidden="true">↗</span></a></span>
 <span>Based on <a class="out" href="https://tacit.finance/taxis/" target="_blank" rel="noopener noreferrer">Tacit Taxis <span aria-hidden="true">↗</span></a> by z0r0z</span>
 <a class="out" href="https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a" target="_blank" rel="noopener noreferrer">Replay ba821b7 <span aria-hidden="true">↗</span></a></footer></body></html>

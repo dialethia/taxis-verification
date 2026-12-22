@@ -94,10 +94,14 @@ function page(id,title,body) {
 <link rel="stylesheet" href="style.css">${id==='index'?'<link rel="stylesheet" href="learn.css">':''}<script defer src="site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header${id==='index'?' class="mast"':''}><div class="wrap top"><a class="brand" href="index.html">${mark}Taxis<span>Verification</span></a>
-<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos">Research</a></nav>
+<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos"${id==='index'?'':' aria-current="true"'}>Research</a></nav>
 <a class="git" href="${repo}" target="_blank" rel="noopener noreferrer">${github} GitHub ${arrow}</a></div></header>
-<main id="main">${body}</main>
-${id==='index'?'':'<div class="wrap research-links"><a href="index.html">Overview</a><a href="payments.html">Payment checker</a><a href="verify.html">Verify yourself</a></div>'}
+<main id="main">${id==='index'?'':'<p class="wrap newcomer">New to Taxis? <a href="explainer.html">Start with the guide</a> to see how a proof can unlock bitcoin.</p>'}${body}</main>
+${id==='index'?'':`<nav class="wrap research-links" aria-label="Research tools">
+<a href="index.html">Overview</a>
+<a href="payments.html"${id==='payments'?' aria-current="page"':''}>Payment checker</a>
+<a href="verify.html"${id==='verify'?' aria-current="page"':''}>Verify yourself</a>
+</nav>`}
 <footer class="wrap"><span>Independent research by ${out('https://github.com/dialethia','dialethia')}</span>
 <span>Based on ${out('https://tacit.finance/taxis/','Tacit Taxis')} by z0r0z</span>
 ${out(repo+'/tree/'+revision,'Replay '+revision.slice(0,7))}</footer></body></html>
@@ -111,7 +115,7 @@ page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div c
 <h1 id="welcome">Bitcoin, unlocked<br>by conditions.</h1>
 <p><a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> is an experiment by <a href="https://tacit.finance/" rel="noopener noreferrer">Tacit</a> that lets you set a condition for spending bitcoin. Someone can unlock it by proving the condition was met on Bitcoin or Ethereum.</p>
 <p>Imagine offering a bitcoin reward if a fundraiser on Ethereum reaches its goal. How could you pay it out when Bitcoin can’t read the fundraiser’s balance?</p>
-<p class="byline">I checked the proofs and Bitcoin signatures from <a href="#demos">three demonstrations</a> by z0r0z.</p>
+<p class="byline">I’m dialethia. I checked the proofs and Bitcoin signatures from <a href="#demos">three demonstrations</a> by z0r0z.</p>
 <div class="choices"><a class="action primary" href="explainer.html">Start the guide <span aria-hidden="true">→</span></a>
 <a class="action" href="simulator.html">Try the simulator <span aria-hidden="true">→</span></a></div></div>
 <img src="unlock.svg" alt="" width="540" height="376">

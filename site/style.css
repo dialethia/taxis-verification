@@ -162,5 +162,12 @@ code{display:block;font:inherit;overflow-wrap:anywhere;white-space:pre-wrap;user
 .trail .code{min-width:0}
 
 .gateway p.byline {font-size:15px}
-.research-links {display:flex;flex-wrap:wrap;gap:12px 24px;margin-block:28px;font-size:14px}
+.newcomer {padding-top:20px;font-size:14px}
+.newcomer a {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.research-links {display:flex;justify-content:flex-start;flex-wrap:wrap;gap:12px 24px;margin-block:28px;font-size:14px}
 .research-links a {text-decoration:underline;text-underline-offset:4px}
+nav a[aria-current] {font-weight:700}
+@media(max-width:640px){
+ header nav a[aria-current="true"] {text-decoration:underline;text-underline-offset:4px}
+ .research-links a[aria-current] {text-decoration-thickness:3px}
+}
