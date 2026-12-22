@@ -92,10 +92,10 @@ function page(id,title,body) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>${title} · Taxis Verification</title>
-<link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+<link rel="stylesheet" href="style.css">${id==='index'?'<link rel="stylesheet" href="learn.css">':''}<script defer src="site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap top"><a class="brand" href="index.html">${mark}Taxis<span>Verification</span></a>
-<nav aria-label="Main">${nav.map(([slug,text])=>`<a href="${slug}.html"${slug===id?' aria-current="page"':''}>${text}</a>`).join('')}</nav>
+<header${id==='index'?' class="mast"':''}><div class="wrap top"><a class="brand" href="index.html">${mark}Taxis<span>Verification</span></a>
+${id==='index'?'<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html">Simulator</a><a href="index.html#demos">Research</a></nav>':`<nav aria-label="Main">${nav.map(([slug,text])=>`<a href="${slug}.html"${slug===id?' aria-current="page"':''}>${text}</a>`).join('')}</nav>`}
 <a class="git" href="${repo}" target="_blank" rel="noopener noreferrer">${github} GitHub ${arrow}</a></div></header>
 <main id="main">${body}</main>
 <footer class="wrap"><span>Independent research by ${out('https://github.com/dialethia','dialethia')}</span>
@@ -106,27 +106,21 @@ ${out(repo+'/tree/'+revision,'Replay '+revision.slice(0,7))}</footer></body></ht
 
 const drawing = name => `<canvas data-art="${name}" aria-hidden="true"></canvas>`;
 const badge = (label = 'Replay verified') => `<span class="badge"><span aria-hidden="true">✓</span> ${label}</span>`;
-page('index','Overview',`<div class="hero"><div class="wrap lead">
-<div class="copy"><div class="eyebrow"><i></i> Independent verification</div>
-<h1>Bitcoin locks,<br><em>proof by proof.</em></h1>
-<p>Taxis ties a Bitcoin payout to a condition. Follow the evidence behind three mainnet demonstrations and a Bitcoin key experiment.</p>
-<div class="actions"><a class="button" href="#demos">Explore demos <span>↓</span></a>
-<a class="plain" href="verify.html">Verify yourself <span>→</span></a></div></div>
-<div class="field">${drawing('wave')}</div>
-</div></div>
-<section class="wrap" id="demos"><div class="heading"><h2>Mainnet demonstrations</h2>
-<span class="stamp">19–20 Dec 2026</span></div>
+page('index','Overview',`<section class="learn" aria-labelledby="welcome"><div class="wrap gateway">
+<div><div class="eyebrow">Independent Taxis research</div>
+<h1 id="welcome">What unlocks<br>bitcoin?</h1>
+<p>Can a fundraising goal on Ethereum unlock a bitcoin reward? Explore how <a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> makes that possible, then test which payments qualify.</p>
+<div class="choices"><a class="action primary" href="explainer.html">Start the guide <span aria-hidden="true">→</span></a>
+<a class="action" href="simulator.html">Try the simulator <span aria-hidden="true">→</span></a></div></div>
+<img src="unlock.svg" alt="" width="540" height="376">
+</div></section>
+<section class="wrap" id="demos"><div class="heading"><div><div class="eyebrow"><i></i>Research archive · 19–20 Dec 2026</div><h2>Mainnet demonstrations</h2></div>
+<a class="plain" href="verify.html">Verify the results yourself <span>→</span></a></div>
 <div class="cards">${demos.map(d=>`<a class="card" href="${d.id}.html">
 <div class="art">${drawing(d.id)}<span class="mono">${d.number} / ${d.type}</span>${badge()}</div>
 <div class="summary"><h3>${d.name}<span>↗</span></h3><p>${d.intro}</p>
 <div class="facts"><span>${d.route}</span><span>${num(d.fund.value)} sats locked</span></div></div></a>`).join('')}</div>
-<p class="small">The original demonstrations opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
-<a class="banner experiment" href="simulator.html"><div><span class="eyebrow">Bitcoin condition simulator</span>
-<h2>Which event <em>counts?</em></h2><p>Compare two 600-sat payments, then try spending the wrong coin.</p></div>
-<span class="button">Try Vending and Tripwire →</span></a>
-<a class="banner" href="explainer.html"><div><span class="eyebrow">Interactive guide</span>
-<h2>Taxis, <em>thread by thread.</em></h2><p>Change the Ethereum balance, follow the proof to a Bitcoin spend and see what a second key changes.</p></div>
-<span class="button">Try the simulation →</span></a>
+<p class="small">The original demonstrations by <a class="plain" href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a> opened the locks. Our replays checked the published proofs and Bitcoin spend signatures without reopening the locks.</p>
 <a class="banner experiment" href="claimant.html"><div><span class="eyebrow">Experimental · Bitcoin</span>
 <h2>Two keys, <em>one output.</em></h2><p>How do a test lock key and a claimant’s key produce the address that received ${num(bound.locked)} sats?</p></div>
 <span class="button">Explore the experiment →</span></a>

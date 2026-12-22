@@ -3,23 +3,32 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Condition simulator · Taxis Verification</title>
-<link rel="stylesheet" href="style.css"><script defer src="simulator.js"></script><link rel="stylesheet" href="simulator.css"></head>
+<link rel="stylesheet" href="style.css"><script defer src="simulator.js"></script><link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="simulator.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap top"><a class="brand" href="index.html"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M1 16 C10 -23, 28 58, 37 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 16.5 C10 -17, 28 52, 37 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17 C10 -11, 28 46, 37 17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17.5 C10 -5, 28 40, 37 16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18 C10 1, 28 34, 37 16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18.5 C10 7, 28 28, 37 15.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 19 C10 13, 28 22, 37 15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Taxis<span>Verification</span></a>
-<nav aria-label="Main"><a href="index.html">Overview</a><a href="payments.html">Payment checker</a><a href="verify.html">Verify yourself</a></nav>
+<header class="mast"><div class="wrap top"><a class="brand" href="index.html"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M1 16 C10 -23, 28 58, 37 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 16.5 C10 -17, 28 52, 37 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17 C10 -11, 28 46, 37 17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17.5 C10 -5, 28 40, 37 16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18 C10 1, 28 34, 37 16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18.5 C10 7, 28 28, 37 15.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 19 C10 13, 28 22, 37 15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Taxis<span>Verification</span></a>
+<nav aria-label="Main"><a href="explainer.html">Guide</a><a href="simulator.html" aria-current="page">Simulator</a><a href="index.html#demos">Research</a></nav>
 <a class="git" href="https://github.com/dialethia/taxis-verification" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg> GitHub <span aria-hidden="true">↗</span></a></div></header>
-<main id="main" class="wrap inner">
-  <div class="eyebrow"><i></i>Offline condition simulator</div>
-  <h1>Which event <em>counts?</em></h1>
-  <p class="intro">Two Bitcoin payments sent 600 sats each to the same destination. Only one carried the full tag. Would waiting longer help the other one?</p>
-  <p class="small">Try two <a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> examples from <a href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a>. A sat is a tiny unit of bitcoin. No money moves here.</p>
+<main id="main" class="learn">
+  <div class="lab-head"><div class="wrap">
+    <div><div class="eyebrow">Taxis · Offline simulator</div>
+    <h1>Which payment counts?</h1>
+    <p>Two payments of 600 sats reached the same Bitcoin address. Only one met the rule. Change a detail to see why. No money moves here.</p></div>
+    <img src="tags.svg" width="320" height="160" alt="">
+  </div></div>
+  <div class="wrap">
   <noscript>Enable JavaScript to try the simulator, or read the records below.</noscript>
   <div class="lab" hidden>
     <section aria-labelledby="history">
-      <h2 id="history">On record</h2>
-      <p>Choose a starting point. Each block that includes or follows an event adds one confirmation.</p>
+      <div class="record-heading">
+        <h2 id="history">Choose a record</h2>
+        <div class="stepper">
+          <button type="button" id="prev" aria-label="Previous record">←</button>
+          <button type="button" id="next" aria-label="Next record">→</button>
+        </div>
+      </div>
+      <p>Vending checks a payment. Tripwire checks whether someone spent a particular coin.</p>
       <ol id="timeline"></ol>
-      <p class="small">Both payments are counted through block 980826. The first transaction also created the coin in Tripwire. These separate examples imply no shared ownership or link between locks.</p>
+
     </section>
     <section id="desk" class="panel" aria-labelledby="example" tabindex="-1">
       <div class="bar">
@@ -37,13 +46,17 @@
     </section>
   </div>
   <section class="scope">
+    <h2>How to read the records</h2>
+    <p>These are two examples of <a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> by <a href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a>. A sat is a small unit of bitcoin. The block containing a transaction gives it one confirmation. Each block that follows adds another.</p>
+      <p class="small">Both payments are counted through block 980826. The first transaction also created the coin in Tripwire. These separate examples imply no shared ownership or link between locks.</p>
     <h2>What a match means</h2>
-    <p>Only the public conditions shown here match. Assume valid Bitcoin records and a valid claimant key wherever required. This exercise cannot establish a private signature, valid proof, lock opening or payout.</p>
+    <p>A match means the selected facts satisfy the public checks shown here. Assume valid Bitcoin records and a valid claimant key wherever required. This exercise cannot establish a private signature, valid proof, lock opening or payout.</p>
     <p>A tagged purchase could trigger access, but it says nothing about delivery or who bought first. The actual Vending example used a self-payment. A Tripwire reward names its beneficiary in advance. Spending the coin doesn’t identify who did the work or entitle the spender to the reward.</p>
     <h2>Explore further</h2>
     <p>Read the <a href="payments.html">two payment records</a>, <a href="vending.html">Vending replay</a> and <a href="tripwire.html">Tripwire replay</a>. The publisher discarded the Vending lock, so its header was unavailable for comparison.</p>
     <p>External links open on selection. Visit the <a href="https://tacit.finance/taxis/#build" rel="noopener noreferrer">Tacit builder guide</a> or see the <a href="https://github.com/dialethia/taxis-verification/tree/ba821b7520c99ce78279f2732d9e7adb33efe01a" rel="noopener noreferrer">independent replay on GitHub</a>.</p>
   </section>
+  </div>
 </main>
 <footer class="wrap">Independent exhibit by dialethia <a href="index.html">Back to overview ↑</a></footer>
 </body></html>

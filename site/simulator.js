@@ -7,7 +7,7 @@ const confirmations = ['Confirmations', {
 }];
 const vending = {
   name: 'Vending',
-  rule: 'One output must pay at least 600 sats to the specified destination. A single 64-byte tag must include the claimant key and the rule’s fingerprint (digest). Wait for two confirmations.',
+  rule: 'At least 600 sats must reach the right address in one output. The payment needs two confirmations and one 64-byte tag containing the claimant’s key and a fingerprint of the rule (the digest).',
   match: 'One output pays enough to the right destination, the tag identifies this rule and the payment has at least two confirmations.',
   fields: {
     amount: ['Payment', {
@@ -15,7 +15,7 @@ const vending = {
       exact: ['600 sats'], extra: ['601 sats'],
       split: ['300 + 300 sats', 'The total is 600 sats, but neither output alone reaches 600.']
     }],
-    script: ['Destination script', {
+    script: ['Destination', {
       correct: ['Specified destination'],
       wrong: ['Different destination', 'The output pays a different destination.']
     }],
@@ -77,7 +77,23 @@ function show(index, focus = true) {
   const [block, model, , challenge, original] = historyRows[index];
   [...byId('timeline').querySelectorAll('button')].forEach((button, i) =>
     button.setAttribute('aria-pressed', String(i === index)));
-  byId('example').textContent = model.name + ' · ' + block;
+  const timeline = byId('timeline');
+  const chosen = timeline.children[index];
+  for (const [id, delta] of [['prev', -1], ['next', 1]]) {
+    const button = byId(id);
+    const target = index + delta;
+    button.disabled = !historyRows[target];
+    button.onclick = () => {
+      if (button.disabled) return;
+      show(target, false);
+      if (button.disabled) byId(delta > 0 ? 'prev' : 'next').focus();
+    };
+  }
+  if (timeline.scrollWidth > timeline.clientWidth) {
+    timeline.scrollLeft += chosen.getBoundingClientRect().left - timeline.getBoundingClientRect().left
+      - (timeline.clientWidth - chosen.offsetWidth) / 2;
+  }
+  byId('example').textContent = model.name + ' · Block ' + block;
   byId('rule').textContent = model.rule;
   byId('challenge').textContent = challenge;
   const controls = byId('controls');
@@ -98,6 +114,7 @@ function show(index, focus = true) {
     const values = selects.map(select => select.value);
     const edited = values.some((value, i) => value !== original[i]);
     const [state, reason] = evaluate(model, values);
+    byId('mode').dataset.edited = String(edited);
     byId('mode').textContent = edited ? 'What if?' : 'On record';
     byId('result').dataset.state = state;
     byId('outcome').textContent = (edited ? 'What if · ' : 'On record · ') + labels[state];
@@ -128,5 +145,6 @@ historyRows.forEach(([block, model, title, , original], i) => {
   item.append(button);
   byId('timeline').append(item);
 });
-show(0, false);
 document.querySelector('.lab').hidden = false;
+// Start with the matching payment so the reader can change one fact at a time.
+show(2, false);

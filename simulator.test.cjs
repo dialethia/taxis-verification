@@ -19,9 +19,25 @@ async function test(page, width) {
     assert.equal(await page.getAttribute('#result','data-state'), state);
     assert.match(await page.textContent('#reason'), reason);
     assert.equal(await page.textContent('#mode'), edited ? 'What if?' : 'On record');
+    assert.equal(await page.getAttribute('#mode','data-edited'), String(edited));
     assert.deepEqual(await rows.allTextContents(), history);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };
+  await check('pass', /tag identifies/, false);
+  assert.equal(await rows.nth(2).getAttribute('aria-pressed'), 'true');
+  assert(await rows.nth(2).evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth;
+  }), 'Starting record must be visible');
+  if (width <= 760) {
+    await page.click('#next');
+    await check('fail', /too early/, false);
+    await page.click('#next');
+    assert(await page.isDisabled('#next'));
+    await check('pass', /specified transaction/, false);
+    await page.press('#prev', 'Enter');
+    await check('fail', /too early/, false);
+  }
   const originals = [
     ['fail', /lacks the digest/], ['fail', /Creating/], ['pass', /tag identifies/],
     ['fail', /too early/], ['pass', /specified transaction/]

@@ -26,6 +26,17 @@ async function main() {
       ids[url] = await p.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
       links.push(...await p.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href)));
       assert.equal(await p.locator('h1').count(),1);
+      if (slug === 'index' || slug === 'simulator') {
+        assert.deepEqual(await p.locator('.mast nav a').evaluateAll(nodes =>
+          nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html','index.html#demos']);
+        assert(await p.locator('.learn img').evaluate(el => el.naturalWidth > 0));
+        assert.equal(await p.locator('h1').evaluate(el => getComputedStyle(el).fontWeight), '750');
+      }
+      if (slug === 'index') {
+        assert.equal(await p.locator('#demos .art').count(), 3);
+        assert.deepEqual(await p.locator('.choices a').evaluateAll(nodes =>
+          nodes.map(a => a.getAttribute('href'))), ['explainer.html','simulator.html']);
+      }
       if (slug === 'explainer') {
         const destinations = await p.locator('.hero .lede a, #pool .head a, .further a').evaluateAll(nodes =>
           nodes.map(a => [a.href, a.relList.contains('noreferrer')]));
