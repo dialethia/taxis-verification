@@ -14,7 +14,17 @@ async function test(page, width) {
   await page.evaluate(() => document.fonts.ready);
   const rows = page.locator('#timeline button');
   const history = await rows.allTextContents();
-  assert.equal(history.length, 5);
+  const records = [
+    ['980814 · Vending', 'First payment · 13 confirmations', '13', 'fail'],
+    ['980814 · Tripwire', 'Coin created · 738 sats', '1', 'fail'],
+    ['980823 · Vending', 'Second payment · 4 confirmations', '4', 'pass'],
+    ['980835 · Tripwire', 'Coin spent · 1 confirmation', '1', 'fail'],
+    ['980836 · Tripwire', 'Same spend · 2 confirmations', '2', 'pass']
+  ];
+  assert.deepEqual(history, records.map(([stamp, title, , state]) =>
+    stamp + title + (state === 'pass' ? '✓ Public match' : '× Mismatch')));
+  assert.deepEqual(await rows.locator('.verdict').evaluateAll(nodes => nodes.map(n => n.dataset.state)),
+    records.map(row => row[3]));
   const check = async (state, reason, edited = true) => {
     assert.equal(await page.getAttribute('#result','data-state'), state);
     assert.match(await page.textContent('#reason'), reason);
@@ -46,6 +56,7 @@ async function test(page, width) {
     await rows.nth(i).press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement.id),'desk');
     await check(...originals[i], false);
+    assert.equal(await page.locator('#confirmations option:checked').textContent(), records[i][2]);
   };
   const change = (field, value) => page.selectOption('#' + field, value);
   await start(0);
@@ -57,6 +68,7 @@ async function test(page, width) {
   await page.press('#reset', 'Space');
   await check(...originals[0], false);
   await start(1);
+  assert.doesNotMatch(await page.textContent('#reason'), /too early/);
   await change('confirmations','thirteen');
   await check('fail', /Creating/);
   await change('event','spent');
@@ -103,6 +115,11 @@ async function test(page, width) {
 (async () => {
   const browser = await chromium.launch({channel:'chrome',args:['--disable-background-networking']});
   try {
+    const fallback = await browser.newPage({offline:true, javaScriptEnabled:false});
+    await fallback.goto(url);
+    assert.deepEqual(await fallback.locator('noscript a').evaluateAll(links =>
+      links.map(a => a.getAttribute('href'))), ['payments.html', 'tripwire.html']);
+    await fallback.close();
     for (const width of [320,390,841,1280]) {
       const page = await browser.newPage({offline:true, viewport:{width,height:844}});
       await test(page, width);

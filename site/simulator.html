@@ -16,7 +16,7 @@
     <img src="tags.svg" width="320" height="160" alt="">
   </div></div>
   <div class="wrap">
-  <noscript>Enable JavaScript to try the simulator, or read the records below.</noscript>
+  <noscript>Enable JavaScript to try the simulator, or read the <a href="payments.html">payment records</a> and <a href="tripwire.html">Tripwire replay</a>.</noscript>
   <div class="lab" hidden>
     <section aria-labelledby="history">
       <div class="record-heading">
@@ -48,7 +48,8 @@
   <section class="scope">
     <h2>How to read the records</h2>
     <p>These are two examples of <a href="https://tacit.finance/taxis/" rel="noopener noreferrer">Taxis</a> by <a href="https://x.com/z0r0zzz" rel="noopener noreferrer">z0r0z</a>. A sat is a small unit of bitcoin. The block containing a transaction gives it one confirmation. Each block that follows adds another.</p>
-      <p class="small">Both payments are counted through block 980826. The first transaction also created the coin in Tripwire. These separate examples imply no shared ownership or link between locks.</p>
+    <p><strong>Vending</strong> counts both payments through block 980826. The first payment came before anyone funded the Vending lock. It’s here for comparison only.</p>
+    <p><strong>Tripwire</strong> shows what was known at each listed block. At 980814, the first payment had one confirmation and created the coin. The spend had one confirmation at 980835 and two at 980836. The shared transaction doesn’t establish common ownership or a link between the locks.</p>
     <h2>What a match means</h2>
     <p>A match means the selected facts satisfy the public checks shown here. Assume valid Bitcoin records and a valid claimant key wherever required. This exercise cannot establish a private signature, valid proof, lock opening or payout.</p>
     <p>A tagged purchase could trigger access, but it says nothing about delivery or who bought first. The actual Vending example used a self-payment. A Tripwire reward names its beneficiary in advance. Spending the coin doesn’t identify who did the work or entitle the spender to the reward.</p>

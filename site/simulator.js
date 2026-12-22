@@ -63,6 +63,8 @@ const byId = id => document.getElementById(id);
 function evaluate(model, values) {
   const failures = [], missing = [];
   Object.values(model.fields).forEach(([label, options], i) => {
+    // Confirmations of creation tell us nothing about a later spend.
+    if (model === tripwire && values[0] === 'created' && options === confirmations[1]) return;
     const choice = options[values[i]];
     if (!choice) missing.push(label);
     else if (choice[1]) failures.push(choice[1]);
