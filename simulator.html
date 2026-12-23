@@ -42,6 +42,17 @@
       <div id="result" role="status" aria-atomic="true">
         <h3 id="outcome"></h3>
         <p id="reason"></p>
+        <p id="consequence"></p>
+      </div>
+      <div class="refund-note">
+        <h3>Who has to prove the condition failed?</h3>
+        <p><strong>Nobody.</strong> In the guide’s separate Ethereum example, the same bitcoin has two spending paths.</p>
+        <dl>
+          <dt>Claim</dt><dd>Proof that the pool reached 75 ETH can unlock the key to sign a claim.</dd>
+          <dt>Refund</dt><dd>After a preset Bitcoin block, the refund key holder can sign to reclaim the unspent reward. Bitcoin never checks Ethereum.</dd>
+        </dl>
+        <p>The claim stays open. Whichever valid spend confirms first wins.</p>
+        <a href="explainer.html#claimant">Try the refund key</a>
       </div>
     </section>
   </div>
