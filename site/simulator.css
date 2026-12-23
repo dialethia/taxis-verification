@@ -7,7 +7,7 @@
 .lab:not([hidden]) {display:grid;grid-template-columns:1fr 1.75fr;gap:5%;align-items:start;padding-block:42px}
 .lab section {min-width:0}
 .learn h2 {font-size:clamp(26px,2.5vw,38px)}
-.lab p {font-size:15px;line-height:1.45;margin-top:9px}
+.lab section > p,#result p {font-size:15px;line-height:1.45;margin-top:9px}
 #timeline {list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
 .lab button {cursor:pointer;color:inherit;background:transparent}
 #timeline button {
@@ -35,6 +35,14 @@ select:hover {background:var(--paper)}
 #result {padding:18px;background:var(--tint);border:var(--line)}
 #result h3 {font-size:22px;letter-spacing:-.03em}
 #result p {margin-top:5px}
+#consequence {font-weight:650}
+.refund-note dl {display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:5px 0;line-height:1.45}
+.refund-note dt {font-weight:700}
+.refund-note dd {margin:0}
+@media(max-width:390px){
+ .refund-note dl {grid-template-columns:1fr;gap:2px}
+ .refund-note dd+dt {margin-top:8px}
+}
 #challenge {font-weight:650}
 .scope {border-top:1px solid #aaa6b8;padding-top:36px}
 .scope p {max-width:72ch;margin-top:14px}

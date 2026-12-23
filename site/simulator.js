@@ -58,6 +58,11 @@ const historyRows = [
   [980836, tripwire, 'Same spend · 2 confirmations', 'Try output 0. Does the transaction alone identify the coin?', ['spent','correct','correct','two']]
 ];
 const labels = {pass:'✓ Public match', fail:'× Mismatch', unknown:'? Insufficient evidence'};
+const consequences = {
+  pass: 'A public match alone doesn’t pay out the reward.',
+  fail: 'A mismatch doesn’t trigger a refund.',
+  unknown: 'Missing evidence doesn’t prove failure or trigger a refund.'
+};
 const byId = id => document.getElementById(id);
 
 function evaluate(model, values) {
@@ -121,6 +126,7 @@ function show(index, focus = true) {
     byId('result').dataset.state = state;
     byId('outcome').textContent = (edited ? 'What if · ' : 'On record · ') + labels[state];
     byId('reason').textContent = reason;
+    byId('consequence').textContent = consequences[state];
   }
   controls.onchange = update;
   byId('reset').onclick = () => show(index);

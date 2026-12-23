@@ -28,6 +28,11 @@ async function test(page, width) {
   const check = async (state, reason, edited = true) => {
     assert.equal(await page.getAttribute('#result','data-state'), state);
     assert.match(await page.textContent('#reason'), reason);
+    assert.match(await page.innerText('#result #consequence'), {
+      pass: /match alone doesn’t pay out/,
+      fail: /mismatch doesn’t trigger a refund/,
+      unknown: /doesn’t prove failure or trigger a refund/
+    }[state]);
     assert.equal(await page.textContent('#mode'), edited ? 'What if?' : 'On record');
     assert.equal(await page.getAttribute('#mode','data-edited'), String(edited));
     assert.deepEqual(await rows.allTextContents(), history);
@@ -109,6 +114,14 @@ async function test(page, width) {
   await change('amount','extra');
   await change('confirmations','two');
   await check('pass', /tag identifies/);
+  const refund = page.locator('#desk .refund-note');
+  assert.match(await refund.innerText(), /Nobody.*Claim.*75 ETH.*Refund.*preset Bitcoin block.*unspent.*confirms first/s);
+  await page.focus('#confirmations');
+  await page.keyboard.press('Tab');
+  assert(await refund.locator('a').evaluate(link => link === document.activeElement));
+  await page.keyboard.press('Enter');
+  await page.waitForURL(new URL('explainer.html#claimant', url).href);
+  assert.match(await page.innerText('#claimant .notice'), /separate demo/);
   assert.deepEqual(errors, []);
 }
 

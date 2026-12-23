@@ -19,6 +19,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
    assert.equal(await page.locator('.mast [aria-current="page"]').innerText(), 'Guide');
    await page.goto(url + '#pool');
    await page.evaluate(() => document.fonts.ready);
+   assert.equal(await page.innerText('.rail a[href="#claimant"] span:first-of-type'), 'Refund');
    for (const hash of ['#pool', '#proof', '#claimant']) {
     if (hash !== '#pool') await page.click('.rail a[href="' + hash + '"]');
     await page.waitForFunction(id => {
@@ -28,12 +29,41 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
      return nav.top >= 0 && nav.bottom <= mast.bottom && Math.abs(section.top - mast.bottom) < 2;
     }, hash, {timeout:3000});
    }
+   // A low snapshot leaves a way to explore refunds without authorising a claim.
+   await page.click('.rail a[href="#pool"]');
+   assert.equal(page.url(), url + '#pool');
+   await page.press('[data-eth="74.99"]', 'Enter');
+   assert.match(await page.innerText('#pool-status'), /can’t unlock the reward or trigger a refund/);
+   assert(await page.isHidden('#to-proof'));
+   assert.match(await page.innerText('#pool .refund-note'), /Nobody.*refund key.*unspent.*refund confirms first/s);
+   await page.focus('[data-eth="76.24"]');
+   await page.keyboard.press('Tab');
+   assert(await page.locator('#pool .refund-note a').evaluate(a => a === document.activeElement));
+   await page.keyboard.press('Enter');
+   await page.waitForURL(url + '#claimant');
+   await page.keyboard.press('Tab');
+   assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'lock');
+   await page.press('[data-height="982151"]','Space');
+   assert.match(await page.innerText('#claim-status'), /Neither.*height alone pays nothing/);
+   assert.match(await page.getAttribute('#height', 'aria-valuetext'), /refund height reached/);
+   await page.press('[data-key=refund]','Space');
+   await page.press('[data-height="982150"]','Enter');
+   assert.match(await page.innerText('#claim-status'), /too early.*982,151/);
+   await page.press('#height','ArrowRight');
+   assert.match(await page.innerText('#claim-status'), /refund path is open.*No proof of failure/);
+   assert.equal(await page.getAttribute('[data-height][aria-current=true]', 'data-height'), '982151');
+   await page.press('#height','ArrowRight');
+   assert.equal(await page.locator('[data-height][aria-current=true]').count(), 0);
+   await page.press('#reset-claim','Enter');
+   assert.equal(await page.getAttribute('[data-height][aria-current=true]', 'data-height'), '981053');
+   assert.equal(await page.getAttribute('[data-eth][aria-current=true]', 'data-eth'), '74.99');
    await page.click('.mast a[href="simulator.html"]');
    assert.equal(page.url(), new URL('simulator.html',url).href);
    await page.goBack();
    await page.click('.mast a[href="index.html#demos"]');
    assert.equal(page.url(), home+'#demos');
    await page.goto(url);
+   assert.equal(await page.inputValue('#eth'),'76.24');
    const result=await page.evaluate(async()=>{
     await document.fonts.ready;
     const q=s=>document.querySelector(s), click=s=>q(s).click(), text=s=>q(s).textContent;
@@ -60,6 +90,8 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
       t.getBoundingClientRect().bottom<=t.nextElementSibling.getBoundingClientRect().top+1),'drawing labels');
     click('[data-eth="75"]');
     outcome('#pool-status','pass');
+    check(!q('#to-proof').hidden && text('#pool-status').includes('proof can unlock') &&
+      q('#pool .refund-note').offsetHeight && q('[data-eth][aria-current=true]').dataset.eth==='75','claim and refund independent');
     const watch=new MutationObserver(()=>{});
     for(const id of ['#eth-out','#height-out'])watch.observe(q(id),{childList:true,subtree:true,characterData:true});
     click('#prove');
@@ -106,6 +138,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/site/explainer.html').hr
       click('[data-height="'+height+'"]');
       const key=(mask&3)===3, refund=(mask&4)&&height>982150;
       check(text('#claim-status').startsWith(key?(refund?'Both':'The main'):refund?'The refund':'Neither'),mask+' '+height);
+      if(mask===7)check(text('#claim-status').includes(refund?'confirms first':'too early'),'both paths at '+height);
      }
     }
     check(text('#sign-status').startsWith('Signed'),'demos leaked state');

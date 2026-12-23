@@ -69,9 +69,14 @@
           <button type="button" class="chip" data-eth="75">75 exactly</button>
           <button type="button" class="chip" data-eth="76.24">76.24</button>
         </div>
-        <p class="small" id="balance-help">Changing the balance restarts this walkthrough. A later change in the real pool wouldn’t invalidate a proof about an earlier balance.</p>
-        <p class="status" id="pool-status" role="status">Target reached. Now show how you know.</p>
+        <p class="small" id="balance-help">Changing the balance restarts the demo. A real proof about an earlier balance can still be valid.</p>
+        <p class="status" id="pool-status" role="status">Target reached. A proof can unlock the key to claim the reward.</p>
         <a id="to-proof" href="#proof">Next, prove the balance met the target →</a>
+        <div class="refund-note">
+          <h3>Who has to prove the goal was missed?</h3>
+          <p><strong>Nobody.</strong> After a preset Bitcoin block, the refund key holder can sign to reclaim the unspent reward. Even a valid claim can lose if the refund confirms first.</p>
+          <a href="#claimant">Try the refund key</a>
+        </div>
       </div>
       <div class="rec">
         <p class="tag tag-rec">On record</p>
@@ -256,10 +261,10 @@
   </div>
   <div class="wrap grid">
     <div class="head">
-      <h2 id="claimant-h">Who gets the reward?</h2>
-      <p>Suppose the reward belongs to the person who funded the campaign’s final dollar. Reaching the target answers <em>when</em> the reward should be paid. How do you make sure it goes to the right person?</p>
-      <p>This experiment gave the bitcoin two possible ways out. The main path required both a test key standing in for the lock’s key and the intended recipient’s key. That recipient is the claimant. Try each key alone, then both together.</p>
-      <p>A separate refund key could spend the coins after a delay if they were still there. Advance the block number below to see when that option becomes available.</p>
+      <h2 id="claimant-h">Who can spend the reward?</h2>
+      <p>Suppose the final donor earns the reward. That donor is the claimant. A <strong>claim</strong> needs both the claimant’s key and the stand-in lock key.</p>
+      <p>For a <strong>refund</strong>, Bitcoin checks the signature and the block height. Nobody has to prove the campaign failed.</p>
+      <p>Pick up just the <strong>refund key</strong>. Try block <strong>982,150</strong>, then <strong>982,151</strong>. Now add the other two keys. Can both paths be open?</p>
     </div>
     <div class="art"><div class="drawing"><span class="tag tag-sim">Simulation</span><svg id="art-claim" viewBox="0 0 400 420" aria-hidden="true"></svg></div></div>
     <div class="body">
@@ -279,7 +284,7 @@
           <button type="button" class="chip" data-height="982151">982,151</button>
         </div>
         <p class="status" id="claim-status" role="status">Neither path is open. You hold no keys.</p>
-        <p class="small">The refund script names height 982,150. Under Bitcoin’s locktime rule, the first block that can include the refund is the one after. The main path remains available while the output is unspent. This refund is simulated. The actual coins had already moved.</p>
+        <p class="small">The script names block 982,150. Block 982,151 is the first that can include a refund. Nothing moves automatically. Both paths assume the coins are still unspent.</p>
         <button type="button" class="quiet" id="reset-claim">Start this demo over</button>
       </div>
       <div class="rec">
@@ -330,7 +335,7 @@
     <li><a class="s-off" href="#lock"><i></i><span>Lock</span><span class="vh" data-state="lock"></span></a></li>
     <li><a class="s-btc" href="#bitcoin"><i></i><span>Bitcoin</span><span class="vh" data-state="bitcoin"></span></a></li>
     <li><a class="s-page" href="#limits"><i></i><span>Limits</span></a></li>
-    <li class="apart"><a class="s-mint" href="#claimant"><i></i><span>Demo 2</span></a></li>
+    <li class="apart"><a class="s-mint" href="#claimant"><i></i><span>Refund</span><span class="vh"> and claim keys, separate demo</span></a></li>
   </ol>
 </nav>
 </body>

@@ -23,6 +23,10 @@ const sample = (n, f) => curve(Array.from({length: n + 1}, (_, i) => f(i / n)));
 // Avoid repeat announcements while a slider moves within the same state.
 const say = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 const press = (btn, on) => btn.setAttribute('aria-pressed', String(on));
+const markPreset = (name, value) => $$(`[data-${name}]`).forEach(btn => {
+  const current = +btn.dataset[name] === value;
+  if (current !== (btn.getAttribute('aria-current') === 'true')) btn.setAttribute('aria-current', String(current));
+});
 
 const N = 24;
 const wide = i => 200 + (i - (N - 1) / 2) * 5;       // 24 strands
@@ -202,13 +206,15 @@ function render(progress) {
   eth.value = s.eth;
   eth.setAttribute('aria-valuetext', `${s.eth.toFixed(2)} ETH, condition ${ok ? 'met' : 'not met'}`);
   say($('#eth-out'), s.eth.toFixed(2) + ' ETH');
+  markPreset('eth', s.eth);
   const restart = s.restarted && !s.proof && !s.busy ? 'New simulation. ' : '';
   $('#pool-status').dataset.result = ok ? 'pass' : 'fail';
   $('#to-proof').hidden = !ok;
-  say($('#pool-status'), restart + (ok ? 'Target reached. Now show how you know.' : 'Below target. Choose 75 ETH or more to continue.'));
+  say($('#pool-status'), restart + (ok ? 'Target reached. A proof can unlock the key to claim the reward.'
+    : 'Below 75 ETH. This snapshot can’t unlock the reward or trigger a refund.'));
 
   $('#prove').setAttribute('aria-disabled', String(!ok || s.busy || s.proof));
-  say($('#prove-status'), s.busy ? 'Working through the evidence…' : s.passed ? 'Proof generated.' : s.proof ? 'Proof ready. Now check it against the original values.' : ok ? 'No proof yet. Generate one above.' : 'The pool is below 75 ETH, so there’s nothing to prove.');
+  say($('#prove-status'), s.busy ? 'Working through the evidence…' : s.passed ? 'Proof generated.' : s.proof ? 'Proof ready. Now check it against the original values.' : ok ? 'No proof yet. Generate one above.' : 'This snapshot falls short. Try 75 ETH or more in step 1. A refund needs no proof of failure.');
   $$('[data-alter]').forEach((b, i) => press(b, s.altered === i));
   $('#check').setAttribute('aria-disabled', String(!s.proof || s.passed));
   $('#challenge').hidden = !s.passed;
@@ -371,16 +377,19 @@ const height = $('#height');
 function renderClaim() {
   const a = c.lock && c.claimant, due = c.height > REFUND, b = c.refund && due;
   height.value = c.height;
-  height.setAttribute('aria-valuetext', `Block ${fmt(c.height)}, refund ${due ? 'allowed' : 'too early'}`);
+  height.setAttribute('aria-valuetext', `Block ${fmt(c.height)}, ${due ? 'refund height reached' : 'too early for a refund'}`);
   say($('#height-out'), fmt(c.height));
+  markPreset('height', c.height);
   $$('[data-key]').forEach(k => press(k, c[k.dataset.key]));
   let text;
   if (a && b) text = 'Both paths are open. Whichever spend confirms first takes the coins.';
+  else if (b) text = 'The refund path is open. Only the refund key holder needs to sign. No proof of failure is needed.';
+  else if (c.refund) text = (a ? 'The main path is open.' : 'Neither path is open.') +
+    ` It’s too early for the refund. Try block ${fmt(REFUND + 1)}.`;
   else if (a) text = 'The main path is open. Together, the two keys make one ordinary signature.';
-  else if (b) text = 'The refund path is open. It needs neither the lock key nor the claimant’s.';
-  else if (c.refund) text = 'Neither path is open. It’s too early for the refund.';
   else if (c.lock || c.claimant) text = `Neither path is open. The ${c.lock ? 'lock' : 'claimant'} key can’t do it alone.`;
   else text = 'Neither path is open. You hold no keys.';
+  if (due && !c.refund) text += ' The block height alone pays nothing. Try the refund key.';
   say($('#claim-status'), text);
   claim(a, b);
 }

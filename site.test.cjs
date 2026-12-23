@@ -55,6 +55,10 @@ async function main() {
           assert(await p.isChecked(id));
           assert.equal(await p.locator('.flow ' + visible + ':visible').count(), 2);
           assert.equal(await p.locator('.flow ' + hidden + ':visible').count(), 0);
+          const refund = p.locator('.primer .refund-note');
+          assert(await refund.isVisible());
+          assert.match(await refund.innerText(), /Nobody has to.*preset Bitcoin block.*unspent.*even if the campaign met its goal/s);
+          assert.equal(await refund.locator('a').getAttribute('href'), 'explainer.html#claimant');
         };
         await snapshot('#met', '.yes', '.no');
         await p.focus('#met');
