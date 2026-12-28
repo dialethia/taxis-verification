@@ -1,0 +1,28 @@
+.v2hero{display:grid;grid-template-columns:1.4fr 1fr;gap:6%;align-items:center}
+.v2hero p{max-width:39em;font-size:18px}
+.sheet{background:#1b1915;border:1px solid #484032;border-radius:14px;padding:clamp(20px,3vw,38px)}
+.sheet strong{font:400 clamp(44px,5vw,76px)/1.3 Instrument;color:var(--mint)}
+.sheet dl{margin:14px 0 0}
+.sheet dl div{border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px;padding:10px 0}
+.sheet dd{font-family:Plex;margin:0;text-align:right}
+.sheet dt{color:var(--muted)}
+.sheet .mono,.confirmed{color:var(--mint)}
+.inner a,.inner summary{overflow-wrap:anywhere}
+.inner a{text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+.inner li h3{margin-top:5px}
+.inner details p+p{margin-top:12px}
+.inner details a{margin-right:12px}
+.inner .split{border-top:1px solid var(--rule);padding-top:40px}
+.inner .small{font-size:14px}
+.inner .code{background:#1b1915}
+.inner .lead{margin:0 0 19px}
+.inner h1{font-size:clamp(56px,6.1vw,88px)}
+.inner .note{border-left:2px solid var(--mint);padding-left:1rem}
+@media(max-width:850px){.v2hero,.inner .split{display:block}.sheet,aside{margin-top:32px}.inner{padding:35px 0}.sheet dl div{font-size:14px}.v2hero p{font-size:16px}}
+.update{margin-top:40px;padding:clamp(20px,3vw,36px);border:1px solid #554229;border-radius:14px}
+.update .eyebrow{margin-bottom:14px}
+.update p{max-width:72ch}
+.update p+p{margin-top:12px}
+.update dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;margin:26px 0}
+.update dt{font:13px Plex,monospace;color:var(--muted)}
+.update dd{margin:0;font:36px Instrument,Georgia,serif}
