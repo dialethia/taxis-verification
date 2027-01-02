@@ -60,7 +60,7 @@ h1{font-size:clamp(36px,9.7vw,60px)}.draws table{font-size:13px;table-layout:fix
 </style>
 <main>
 <header><span class="brand"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M1 16 C10 -23, 28 58, 37 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 16.5 C10 -17, 28 52, 37 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17 C10 -11, 28 46, 37 17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 17.5 C10 -5, 28 40, 37 16.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18 C10 1, 28 34, 37 16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 18.5 C10 7, 28 28, 37 15.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 19 C10 13, 28 22, 37 15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Taxis <i>Verification</i></span><span class="label">Tacit V2 · Mainnet snapshot</span></header>
-<div class="top"><div><h1>txBTC <em>verification</em></h1><small>Finalized · 02 Jan 2027 · 12:51:35 UTC</small></div><span class="tag">Redemption unverified</span></div>
+<div class="top"><div><h1>txBTC <em>verification</em></h1><small>Finalized · 02 Jan 2027 · 13:04:23 UTC</small></div><span class="tag">Direct NFT payout verified</span></div>
 <section class="route" aria-label="Verified deposit path">
 <div class="label">Two funded locks · Mainnet</div>
 <div class="flow">
@@ -70,7 +70,7 @@ h1{font-size:clamp(36px,9.7vw,60px)}.draws table{font-size:13px;table-layout:fix
 <div class="arrow"></div>
 <div><span class="mark eth" aria-hidden="true">Ξ</span><b>0.001 txBTC</b><small>ERC-20 supply</small></div>
 </div>
-<p>Each lock began with 100,000 sats. The first receipt remains in the vault. The second was burned directly and its Bitcoin output was spent. Neither lock demonstrates a full fungible round trip. The vault backs 100,000 class units. Wrapping or unwrapping changes ERC-20 supply without changing that total.</p>
+<p>Each lock began with 100,000 sats. The first receipt remains in the vault. The second receipt was burned directly. Its signer’s Bitcoin address received 99,624 sats after a 376-sat fee. Neither lock has completed a fungible txBTC round trip. The vault backs 100,000 class units. Wrapping or unwrapping changes ERC-20 supply without changing that total.</p>
 </section>
 <section class="draws" aria-labelledby="draw-title">
 <h2 id="draw-title">Lock history</h2>
@@ -78,7 +78,7 @@ h1{font-size:clamp(36px,9.7vw,60px)}.draws table{font-size:13px;table-layout:fix
 <thead><tr><th scope="col">Epoch</th><th scope="col">Maker slots</th><th scope="col">Est. disk</th><th scope="col">Latest milestone</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="https://etherscan.io/tx/0xea63a3b50b71ddba2d1cd3c10072555942d317c0c155e609fe2e8744306391cb">33,436 ↗</a></th><td>2</td><td>63 GB</td><td>txBTC transferred</td></tr>
-<tr><th scope="row"><a href="https://etherscan.io/tx/0x80c50221a00d7a884f1b85dc944bf82faab87c4dff973dc3e2153913cffd22c7">33,446 ↗</a></th><td>3</td><td>94.5 GB</td><td>Bitcoin spent</td></tr>
+<tr><th scope="row"><a href="https://etherscan.io/tx/0x80c50221a00d7a884f1b85dc944bf82faab87c4dff973dc3e2153913cffd22c7">33,446 ↗</a></th><td>3</td><td>94.5 GB</td><td>Direct payout verified</td></tr>
 </tbody></table>
 <p>The <a href="https://github.com/src-company/tacit-v2/blob/88c70dbd9b1af6be9c2dfdee8442ec5a75660a0d/taxis/ops/README.md#L297">operator guide</a> budgets 31.5 GB per maker for redemption files. These estimates exclude proving resources. The second estimate covers all three maker slots. Slots do not establish independent operators or file availability.</p>
 </section>
@@ -106,9 +106,9 @@ h1{font-size:clamp(36px,9.7vw,60px)}.draws table{font-size:13px;table-layout:fix
 <details><summary>Lock identifiers<span class="plus"></span></summary>
 <a href="https://blockstream.info/tx/3eee083e99f144ce6bd49768de205d30e140328713302868099de50683140f29">Bitcoin output ↗</a><code>3eee083e99f144ce6bd49768de205d30e140328713302868099de50683140f29:0</code>
 Draw seed<code>0x3595496aae2fbeaac1e7086250481f7bdd434f9280f4375b01ff56e829478282</code>Output key<code>0x1e2abfdc716dae326a9610058502398c909b1dec0d55ffd3385926f3d208c663</code>NFT ID<code>0xc0656921e56c44d80653750a46dd33372d1fd2a8900d6ac704095dabee807821</code></details>
-<div class="exit"><div class="label">Redemption</div><small>Bitcoin checked 02 Jan 2027 · 13:05:10 UTC</small><div class="line"><b>Receipt</b><span>In vault</span></div><div class="line"><b>Gate release</b><span>Not observed</span></div><div class="line"><b>Bitcoin output 0</b><span>Unspent</span></div><div class="line"><b>Payout</b><span>Unverified</span></div></div></section>
+<div class="exit"><div class="label">Redemption</div><small>Bitcoin checked 02 Jan 2027 · 13:22:52 UTC</small><div class="line"><b>Receipt</b><span>In vault</span></div><div class="line"><b>Gate release</b><span>Not observed</span></div><div class="line"><b>Bitcoin output 0</b><span>Unspent</span></div><div class="line"><b>Payout</b><span>Unverified</span></div></div></section>
 <section class="history"><div class="label">Epoch 33,446 · Second lock</div>
-<h2>Bitcoin spend confirmed</h2><details><summary><span><strong>Maker vouches completed</strong><small>01 Jan 2027 · 19:11:59 UTC</small></span>
+<h2>Direct NFT payout verified</h2><details><summary><span><strong>Maker vouches completed</strong><small>01 Jan 2027 · 19:11:59 UTC</small></span>
         <span class="plus" aria-hidden="true"></span></summary><p>All six directed vouches recorded across three maker slots.</p>
         <a href="https://etherscan.io/tx/0x7a1581d65e28eaf5c0a22f27fd5a3c22521f8af72cb21084b494879a666e5403">Transaction ↗</a><code>0x7a1581d65e28eaf5c0a22f27fd5a3c22521f8af72cb21084b494879a666e5403</code>
         Block 26,759,407<code>0x3db3892baad6cf98935419ada9a6993197e8e2d30f712f8ccf1e5dc375c33d5f</code></details><details><summary><span><strong>Gate listing</strong><small>01 Jan 2027 · 19:12:59 UTC</small></span>
@@ -133,16 +133,20 @@ Draw seed<code>0x3595496aae2fbeaac1e7086250481f7bdd434f9280f4375b01ff56e82947828
         <span class="plus" aria-hidden="true"></span></summary><p>The new holder burned the receipt directly. No vault deposit or fungible conversion was observed for this lock.</p>
         <a href="https://etherscan.io/tx/0x412fe1740480a953f50e2b77db76143a8cdeebc1dbe32c26fe834a0f5c5e4026">Transaction ↗</a><code>0x412fe1740480a953f50e2b77db76143a8cdeebc1dbe32c26fe834a0f5c5e4026</code>
         Block 26,762,917<code>0x299517c8ac616376cfce44467f6d3e010921434054d747187158fd1456d8420b</code></details><details><summary><span><strong>Bitcoin spend confirmed</strong><small>02 Jan 2027 · 10:52:25 UTC</small></span>
-        <span class="plus" aria-hidden="true"></span></summary><p>The only input spent output 0 of this lock. The memo identifies the Ethereum burn. One output received 99,624 sats and the miner fee was 376 sats. Recipient ownership remains unverified.</p>
+        <span class="plus" aria-hidden="true"></span></summary><p>The only input spent output 0 of this lock. The memo identifies the Ethereum burn. One output received 99,624 sats and the miner fee was 376 sats. The payment script matches the Bitcoin address derived from the Ethereum burn signer’s public key.</p>
         <a href="https://mempool.space/tx/8d6078d0a0a17380428b5585a5190cbdf4fa0a32fedad69a8c84e218b640e31a">Transaction ↗</a><code>8d6078d0a0a17380428b5585a5190cbdf4fa0a32fedad69a8c84e218b640e31a</code>
         Block 982,755<code>00000000000000000001f15d081f4227336544d7577ba0e50c843632bb4de533</code></details>
 <details><summary>Lock identifiers<span class="plus"></span></summary>
 <a href="https://blockstream.info/tx/e464000b72b1b382a97de00a145122612f3a9c93b4e1bb2c280c868a1617f024">Bitcoin output ↗</a><code>e464000b72b1b382a97de00a145122612f3a9c93b4e1bb2c280c868a1617f024:0</code>
 Draw seed<code>0x1c46731d80ec4fa14ebf0f5385b7b343cb6e8b588735b9b035d8f1089ebe0de1</code>Output key<code>0x15c4a57192c3c5016ea3d1707db96cf397a0394875acd7496d8b44889bb8be58</code>NFT ID<code>0xdec37e5706e31f28b42290bcfdece1606bda4caa167f5cc2ce78803ab5e80671</code>
 <a href="https://etherscan.io/tx/0x11d452ec6f2373def2f9117781c607d8efe867f0198ab871f8e14402fa6d94cf">Request ↗</a> · <a href="https://etherscan.io/tx/0x80c50221a00d7a884f1b85dc944bf82faab87c4dff973dc3e2153913cffd22c7">Draw ↗</a></details>
-<div class="exit"><div class="label">Redemption</div><small>Bitcoin checked 02 Jan 2027 · 13:05:10 UTC</small><div class="line"><b>Receipt</b><span>Burned</span></div><div class="line"><b>Gate release</b><span>Recorded</span></div><div class="line"><b>Bitcoin output 0</b><span>Spend confirmed</span></div><div class="line"><b>Payout</b><span>Unverified</span></div><p><a href="https://etherscan.io/tx/0x412fe1740480a953f50e2b77db76143a8cdeebc1dbe32c26fe834a0f5c5e4026">NFT burned · gate released ↗</a></p><p><a href="https://mempool.space/tx/8d6078d0a0a17380428b5585a5190cbdf4fa0a32fedad69a8c84e218b640e31a">Bitcoin spend ↗</a></p></div></section></div>
-<aside><h2>What counts as redemption?</h2>
-<p>Follow each receipt to its burn and matching gate release, then check the exact Bitcoin output for a confirmed spend and verify its payout. A release alone cannot establish payment.</p>
+<div class="exit"><div class="label">Redemption</div><small>Bitcoin checked 02 Jan 2027 · 13:22:52 UTC</small><div class="line"><b>Receipt</b><span>Burned</span></div><div class="line"><b>Gate release</b><span>Recorded</span></div><div class="line"><b>Bitcoin output 0</b><span>Spend confirmed</span></div><div class="line"><b>Payout</b><span>99,624 sats verified</span></div>
+<details><summary>How we verified the payout<span class="plus"></span></summary>
+<p>PublicNode and Tenderly returned matching transaction fields on 2 Jan 2027 at 13:49:38 UTC. We reconstructed the signed Ethereum transaction and checked its hash. The signer matched the NFT holder in both the burn and gate release logs.</p>
+<p>We compressed the signer’s public key and applied SHA-256 followed by RIPEMD-160. The resulting native SegWit payment script matched the only Bitcoin output with a positive value.</p>
+<p>The memo also names the burn. The key match establishes the payment destination. It cannot establish the signer’s identity, exclusive control of the key or how the lock was opened.</p></details><p><a href="https://etherscan.io/tx/0x412fe1740480a953f50e2b77db76143a8cdeebc1dbe32c26fe834a0f5c5e4026">NFT burned · gate released ↗</a></p><p><a href="https://mempool.space/tx/8d6078d0a0a17380428b5585a5190cbdf4fa0a32fedad69a8c84e218b640e31a">Bitcoin spend ↗</a></p></div></section></div>
+<aside><h2>What remains unverified?</h2>
+<p>The second receipt never entered the vault. A full fungible round trip still requires an ERC-20 unwrap, withdrawal of a specific receipt, its burn and gate release, and a confirmed spend of its locked Bitcoin output with a matching payout.</p>
 <div class="line"><b>Wrapper in shielded pool</b><span>Not listed</span></div>
 <p>Pool listing is separate from redemption. An unwrap returns fungible vault units. A vault withdrawal identifies the specific NFT. A receipt held outside the vault can be redeemed directly.</p>
 
@@ -150,9 +154,9 @@ Draw seed<code>0x1c46731d80ec4fa14ebf0f5385b7b343cb6e8b588735b9b035d8f1089ebe0de
 <details class="evidence"><summary><strong>Source records &amp; verification limits</strong><span class="plus" aria-hidden="true"></span></summary>
 <p>Static mainnet snapshot from saved observations. Opening a link contacts the destination site. No wallet connection or live polling.</p>
 <div class="links"><a href="https://etherscan.io/tx/0x37c17b0f4f0535158616355efbdd24c377c099fd1206c01e7e5b2cad398568d6">Request ↗</a><a href="https://etherscan.io/tx/0xea63a3b50b71ddba2d1cd3c10072555942d317c0c155e609fe2e8744306391cb">Draw ↗</a><a href="https://etherscan.io/tx/0x918560006397c99180cb9c8929e55e0049bab0d03fb69a1571512a5b506a3b32">Gate listing ↗</a><a href="https://etherscan.io/tx/0xa74656cabbdbc71c837ed9ccd7673b173e73ed9939cd015ccbe4afccb0d35e42">Reservation ↗</a></div>
-<p>Ethereum · PublicNode and Tenderly · <a href="https://etherscan.io/block/26764664">Block 26,764,664 ↗</a></p><code>0xc26f40e656732c716c697b3cbe0beae720d7c8f4948c8fb593f6c90c4730fddd</code>
-<p>Bitcoin · mempool.space and Blockstream · Collection started 02 Jan 2027 at 13:05:10 UTC</p>
-<p>Second lock · Both Bitcoin explorers and gate reads last checked 02 Jan 2027 · 13:05:10 UTC. Empty logs alone cannot establish spend status.</p>
+<p>Ethereum · PublicNode and Tenderly · <a href="https://etherscan.io/block/26764727">Block 26,764,727 ↗</a></p><code>0x06e656430e87303b347edc4d82c43e255ecb5c6e2377c2422dd9c9625aa78c77</code>
+<p>Bitcoin · mempool.space and Blockstream · Collection started 02 Jan 2027 at 13:22:52 UTC</p>
+<p>Second lock · Both Bitcoin explorers and gate reads last checked 02 Jan 2027 · 13:22:52 UTC. Empty logs alone cannot establish spend status.</p>
 <details><summary>Early draw observations · 26,759,393</summary><details><summary><span><strong>Slot 2 · share submitted</strong><small>01 Jan 2027 · 16:10:47 UTC</small></span>
         <span class="plus" aria-hidden="true"></span></summary><p>The draw and gate recorded the same maker in this transaction.</p>
         <a href="https://etherscan.io/tx/0xfe3bedaf47a3420e06f8a8622808e8c55291d716f21f4e6f34125a9ec07edd4d">Transaction ↗</a><code>0xfe3bedaf47a3420e06f8a8622808e8c55291d716f21f4e6f34125a9ec07edd4d</code>
@@ -173,5 +177,5 @@ Draw seed<code>0x1c46731d80ec4fa14ebf0f5385b7b343cb6e8b588735b9b035d8f1089ebe0de
 <p>The mint recorded 100,000 base units. The display uses the <a href="https://github.com/src-company/tacit-v2/blob/88c70dbd9b1af6be9c2dfdee8442ec5a75660a0d/AUDIT-SCOPE.md#L63">eight decimals specified by V2 ↗</a>. The snapshot contains no separate decimals() call.</p>
 <p>These records cannot establish who controls an address, whether operators erased key material, or whether redemption files will remain available. Fungible units cannot be traced uniquely to a specific receipt after transfer.</p>
 </details>
-<footer><span>Independent verification · Dialethia</span><span>Ethereum #26,764,664 · Bitcoin funding #982,477 &amp; #982,653 · Spend #982,755</span></footer>
+<footer><span>Independent verification · Dialethia</span><span>Ethereum #26,764,727 · Bitcoin funding #982,477 &amp; #982,653 · Spend #982,755</span></footer>
 </main></html>
